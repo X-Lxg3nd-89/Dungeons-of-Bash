@@ -15,9 +15,11 @@ evaluate() {
                 typewrite "You defeated $enemytype" 
                 enemydown=1   
             else 
-                rngDMG=$((RANDOM%enemyATK))
+                rngDMG=$((RANDOM%enemyATK + 1))
                 typewrite "Enemy dealt $rngDMG Damage to you. $enemyHP"
+                HP=$((HP-rngDMG))
             fi
+            sleep 1
             ;;
         go*)
             read -r one two <<< "$1"
@@ -30,6 +32,7 @@ evaluate() {
                     fi
                     ;;
             esac
+            sleep 1
             ;;
         help)
             echo " Available Commands:
@@ -37,7 +40,10 @@ evaluate() {
     attack - fight the current enemy in front. you deal a random damage from 1 to your max $ATK. The enemy will deal back damage to you.
     flee - Retreat from the fight and the enemy stays where it is.
     use potion - Use a Health regen potion which restores health (if you have collected one)
-    open chest - If you are near one, you can open it. " ;;
+    open chest - If you are near one, you can open it. " ; sleep 5 ;;
+        *)
+            echo "Invalid Command"
+            sleep 0.5
     esac
 }
 
@@ -61,31 +67,76 @@ manageroom() {
     if [[ $room == 1 && $dia == 0 ]]; then
         typewrite "You have reached at the entrance. To your north there is an Armoury. To east there is a treasury. In the entrace room there is a Rat [5 HP]. You cannot continue without defeating the Rat." "0.03"
         case $enemy in
-            1) enemyATK=2 ; enemyHP=5 ; enemytype="Rat";;
-            2) enemyATK=4 ; enemyHP=10 ; enemytype="Goblin";;
-            3) enemyATK=6 ; enemyHP=15 ; enemytype="Skeleton";;
-            5) enemyATK=8 ; enemyHP=20 ; enemytype="Zombified Knight";;
-            6) enemyATK=10 ; enemyHP=40 ; enemytype="Dungeon Boss";;
+            1) enemyATK=2 ; enemytHP=10 ; enemytype="Rat";;
+            2) enemyATK=4 ; enemytHP=10 ; enemytype="Goblin";;
+            3) enemyATK=6 ; enemytHP=15 ; enemytype="Skeleton";;
+            5) enemyATK=8 ; enemytHP=20 ; enemytype="Zombified Knight";;
+            6) enemyATK=10 ; enemytHP=40 ; enemytype="Dungeon Boss";;
         esac
+        enemyHP=$enemytHP
         dia=1
+        sleep 1
     fi
     if [[ $enemydown == 1 ]]; then
         roomdialogue 1
     fi
 }
 
+renderHUD() {
+    clear
+    renderbar
+    tput cup 0 0
+    printf '\033[H'
+    echo " ___________________________________________________________________________"
+    echo "|~~HP: $bar|"
+    echo "|___________________________________________________________________________|"
+    echo "|~~Enemy HP: $enemybar|"
+    echo "|___________________________________________________________________________|"
+    echo
+    echo
+    echo "HP: $HP"
+}
+
+renderbar() {
+    bar=""
+    barpercent=$((HP*68/tHP))
+    for (( i=0; i<$barpercent; i++)); do
+        bar="$bar#"
+    done
+    bar+=$(printf '_%.0s' $(seq 1 $((62 - ${#bar}))))
+    enemybar=""
+    enemypercent=$((enemyHP*62/enemytHP))
+    for (( j=0; j<$enemypercent; j++)); do
+        enemybar="$enemybar#"
+    done
+    enemybar+=$(printf '_%.0s' $(seq 1 $((62 - ${#enemybar}))))
+} 
+
 room=1
-HP=10
+tHP=10
+HP=$tHP
 ATK=5
 dia=0
 enemy=1
 enemydown=0
+command=0
+
 
 typewrite "Welcome to Dungeons of Bash."
 typewrite "type 'help' for Available commands"
 
+read -n 1 -p "Enter? (y/n): " enter
+echo
+if [[ "$enter" == "n" ]]; then 
+    echo "Well you dont have an option..."
+fi
+manageroom
+renderHUD
+
 while [[ true ]]; do
-    manageroom
     read -e -p "> " input
+
     evaluate "$input"
+    manageroom
+    renderHUD
 done
