@@ -61,6 +61,7 @@ roomdialogue() {
     case $room in
         1) typewrite "The treasury (east) and Armoury (north) are unlocked!" ; validdir=12 ;;
     esac
+    sleep 1
 }
 
 manageroom() {
@@ -75,6 +76,7 @@ manageroom() {
         esac
         enemyHP=$enemytHP
         dia=1
+        enemyfight=1
         sleep 1
     fi
     if [[ $enemydown == 1 ]]; then
@@ -87,11 +89,16 @@ renderHUD() {
     renderbar
     tput cup 0 0
     printf '\033[H'
-    echo " ___________________________________________________________________________"
+    echo "|===========================================================================|"
     echo "|~~HP: $bar|"
-    echo "|___________________________________________________________________________|"
-    echo "|~~Enemy HP: $enemybar|"
-    echo "|___________________________________________________________________________|"
+    if [[ enemyfight -eq 1 ]]; then
+        echo "|                                                                           |"
+        echo "|~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|"
+        echo "|~~Enemy HP: $enemybar|"
+        echo " \_________________________________________________________________________/"
+    else
+        echo " \_________________________________________________________________________/"
+    fi
     echo
     echo
     echo "HP: $HP"
@@ -103,13 +110,13 @@ renderbar() {
     for (( i=0; i<$barpercent; i++)); do
         bar="$bar#"
     done
-    bar+=$(printf '_%.0s' $(seq 1 $((62 - ${#bar}))))
+    bar+=$(printf '_%.0s' $(seq 1 $((69 - ${#bar}))))
     enemybar=""
     enemypercent=$((enemyHP*62/enemytHP))
     for (( j=0; j<$enemypercent; j++)); do
         enemybar="$enemybar#"
     done
-    enemybar+=$(printf '_%.0s' $(seq 1 $((62 - ${#enemybar}))))
+    enemybar+=$(printf '_%.0s' $(seq 1 $((63 - ${#enemybar})))-1)
 } 
 
 room=1
