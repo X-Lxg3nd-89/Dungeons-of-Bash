@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "@leaningtech/browserpod": "^4.4.0"
+  }
+}
