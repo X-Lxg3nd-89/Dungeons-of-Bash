@@ -10,7 +10,7 @@ evaluate() {
             else
                 typewrite "You dealt $rngATK damage." "0.04"
             fi
-            sleep 0.2
+            sleep 0.4
             if [[ $enemyHP -lt 1 ]]; then
                 typewrite "You defeated $enemytype" 
                 enemydown=1   
@@ -18,6 +18,16 @@ evaluate() {
                 rngDMG=$((RANDOM%enemyATK + 1))
                 typewrite "Enemy dealt $rngDMG Damage to you. $enemyHP"
                 HP=$((HP-rngDMG))
+                if [[ $HP -lt 1 ]]; then
+                echo
+                    typewrite "                    YOU DIED. Retry? (y/n):" "0.2"
+                    read -e -n 1 retry
+                    if [[ $retry == "y" || $retry == "n" ]]; then
+                        retry=$retry
+                    else
+                        retry="n"
+                    fi
+                fi
             fi
             sleep 1
             ;;
@@ -32,7 +42,9 @@ evaluate() {
                     fi
                     ;;
             esac
-            sleep 1
+            if [[! $retry == "y" || $retry == "n" ]]; then
+                sleep 1
+            fi 
             ;;
         help)
             echo " Available Commands:
@@ -68,7 +80,7 @@ manageroom() {
     if [[ $room == 1 && $dia == 0 ]]; then
         typewrite "You have reached at the entrance. To your north there is an Armoury. To east there is a treasury. In the entrace room there is a Rat [5 HP]. You cannot continue without defeating the Rat." "0.03"
         case $enemy in
-            1) enemyATK=2 ; enemytHP=10 ; enemytype="Rat";;
+            1) enemyATK=10 ; enemytHP=$test ; enemytype="Rat";;
             2) enemyATK=4 ; enemytHP=10 ; enemytype="Goblin";;
             3) enemyATK=6 ; enemytHP=15 ; enemytype="Skeleton";;
             5) enemyATK=8 ; enemytHP=20 ; enemytype="Zombified Knight";;
@@ -119,31 +131,47 @@ renderbar() {
     enemybar+=$(printf '_%.0s' $(seq 1 $((63 - ${#enemybar})))-1)
 } 
 
-room=1
-tHP=10
-HP=$tHP
-ATK=5
-dia=0
-enemy=1
-enemydown=0
-command=0
+while true ; do
+    room=1
+    tHP=10
+    HP=$tHP
+    ATK=5
+    dia=0
+    enemy=1
+    enemydown=0
+    command=0
+    retry=0
+    test=50
+    enemytHP=$test
 
+    renderHUD
 
-typewrite "Welcome to Dungeons of Bash."
-typewrite "type 'help' for Available commands"
+    typewrite "Welcome to Dungeons of Bash."
+    typewrite "type 'help' for Available commands"
 
-read -n 1 -p "Enter? (y/n): " enter
-echo
-if [[ "$enter" == "n" ]]; then 
-    echo "Well you dont have an option..."
-fi
-manageroom
-renderHUD
-
-while [[ true ]]; do
-    read -e -p "> " input
-
-    evaluate "$input"
+    read -n 1 -p "Enter? (y/n): " enter
+    echo
+    if [[ "$enter" == "n" ]]; then 
+        echo "Well you dont have an option..."
+    fi
     manageroom
     renderHUD
+
+    while [[ true ]]; do
+        if [[ $retry == "y" || $retry == "n" ]]; then
+            break
+        else
+            read -e -p "> " input
+
+            evaluate "$input"
+            manageroom
+            renderHUD
+        fi
+    done
+    if [[ $retry == "y" ]]; then
+        renderHUD
+        continue
+    else
+        break
+    fi
 done
