@@ -10,6 +10,19 @@ RE=$'\033[0m'
 
 evaluate() {
     case $1 in
+        look)
+            dia=0 ; manageroom 1 ;;
+        flee)
+            if [[ $room == 1 ]]; then
+                typewrite "${Y}You cannot go back from here.${RE}" "0.05"
+                sleep 0.5
+            else
+                case $room in
+                    2) room=1;;
+                    3) room=1;;
+                esac
+                enemyfight=0; dia=0; manageroom 1
+            fi ;;
         attack)
             if [[ enemyfight -eq 1 ]]; then
                 rngATK=$((RANDOM%ATK + 1))
@@ -23,7 +36,6 @@ evaluate() {
                 if [[ $enemyHP -lt 1 ]]; then
                     typewrite "${G}You defeated the $enemytype ${RE}" 
                     enemydown=1  
-                    enemyfight=0 
                     if [[ $enemy == 5 ]]; then
                         echo
                         typewrite "${G}YOU WIN." "0.2"
@@ -58,20 +70,25 @@ evaluate() {
                         typewrite "Going north" 
                         if [[ $room -eq 1 ]]; then
                             room=2
-                            dia=0
-                            manageroom
+                        elif [[ $room -eq 2 ]]; then
+                            room=4
                         fi
-                    elif [[ "$validdir" == *2* ]]; then
+                    else
+                        typewrite "${R}There is no path in that direction.${RE}"
+                    fi 
+                    dia=0
+                    manageroom ;;
+                east)
+                    if [[ "$validdir" == *2* ]]; then
                         typewrite "Going east" 
                         if [[ $room -eq 1 ]]; then
                             room=3
-                            dia=0
-                            manageroom
                         fi
                     else
                         typewrite "${R}There is no path in that direction.${RE}"
                     fi
-                    ;;
+                    dia=0
+                    manageroom ;;
             esac
             if [[ ! "$retry" == "y" && "$retry" != "n" ]]; then
                 sleep 1
@@ -80,7 +97,7 @@ evaluate() {
         help)
             echo "${B} Available Commands:
     go north/south/east/west - Traverse the map.
-    attack - fight the current enemy in front. you deal a random damage from 1 to your max $ATK. The enemy will deal back damage to you.${RE} " ; sleep 5 ;;
+    attack - fight the current enemy in front. you deal a random damage from 1 to your max $ATK. The enemy will deal back damage to you.${RE} " ; sleep 5.1 ;;
         *)
             echo "${R}Invalid Command"
             sleep 0.5
@@ -98,11 +115,14 @@ typewrite() {
 }
 
 roomdialogue() {
-    case $room in
-        1) typewrite "${G}The Armoury [ North ] and Treasury [ East ] are unlocked!" ; validdir=12 ;;
-    esac
-    enemyfight=0
-    sleep 1
+    if [[ $enemyfight -eq 1 ]]; then
+        case $room in
+            1) typewrite "${G}The Armoury [ North ] and Treasury [ East ] are unlocked." ; enemybeaten=1 ; validdir=12 ;;
+            2) typewrite "${G}The main hallway [ North ] has been unlocked." ; enemybeaten=2 ; validdir=14 ;;
+        esac
+        enemyfight=0
+        sleep 1
+    fi
 }
 
 resetenemy() {
@@ -113,34 +133,54 @@ resetenemy() {
         5) enemyATK=8 ; enemytHP=20 ; enemytype="Zombified Knight";;
         6) enemyATK=10 ; enemytHP=40 ; enemytype="Dungeon Boss";;
     esac
+
     enemyHP=$enemytHP
 }
 
 manageroom() {
     if [[ $dia == 0 ]]; then
-        if [[ $room == 1 ]]; then
-            typewrite "${B}You have reached at the entrance. To your ${C}North${B} there is an ${BB}Armoury${B}. To ${C}East${B} there is a ${BB}treasury${B}. In the entrace room there is a ${RB}Rat [5 HP]${R}. You cannot continue without defeating the Rat.${RE}" "0.03"
-            enemy=1
-        fi
-        if [[ $room == 2 ]]; then
-            typewrite "${B}You have reached the Armoury. To the ${C}North${B} there is a giant hall. In front of you stands a ${RB}Goblin [10 HP]${RE}"
-            typewrite "${G}You found a Health Potion! It has been added to your inventory. To use it, type u{RE}"
-            enemy=2
-        fi
-        if [[ $room == 3 ]]; then
-            typewrite "${B}You have reached the Treasury. There are two chests, East & South. In front of you stands a ${RB}Skeleton [15 HP]${RE}"
-            if [[ $HP -eq 10 ]]; then
-                typewrite "${Y}(Maybe you should come back after going to the armoury.)${RE}"
-            fi
-            enemy=3
+        case $room in
+            1)  
+                if [[ enemybeaten -eq 0 ]]; then
+                    typewrite "${B}You have reached at the entrance. To your ${C}North${B} there is an ${BB}Armoury${B}. To ${C}East${B} there is a ${BB}treasury.${RE}" "0.03"
+                    typewrite "${B}In the entrace room there is a ${RB}Rat [5 HP]${R}. You cannot continue without defeating the enemy.${RE}" "0.03"
+                    enemy=1 
+                else
+                    typewrite "${B}You have reached at the entrance. To your ${C}North${B} there is an ${BB}Armoury${B}. To ${C}East${B} there is a ${BB}treasury.${RE}" "0.03"
+                fi ;;
+            2)
+                if [[ enemybeaten -eq 1 ]]; then
+                    typewrite "${B}You have reached the Armoury. To the ${C}North${B} there is a main hallway. In front of you stands a ${RB}Goblin [10 HP]${RE}"
+                    if [[ $potlooked -eq 0 ]]; then
+                        typewrite "${G}You found a Health Potion! It has been added to your inventory. To use it, type use potion ${RE}"
+                        potlooked=1
+                    fi
+                    enemy=2
+                else
+                    typewrite "${B}You have reached the Armoury. To the ${C}North${B} there is a giant hall.${RE}"
+                fi ;;
+            3)
+                typewrite "${B}You have reached the Treasury. There are two chests, East & South. In front of you stands a ${RB}Skeleton [15 HP]${RE}"
+                if [[ $HP -eq 10 ]]; then
+                    typewrite "${Y}(Maybe you should come back after going to the armoury.)${RE}"
+                fi
+                enemy=3 ;;
+        esac
+        if [[ $1 -ne 1 ]]; then
+            enemyfight=1
+            resetenemy
+            enemydown=0
+        else
+            enemydown=1
+            enemyfight=0
         fi
         dia=1
-        enemyfight=1
-        resetenemy
         sleep 1
     fi
     if [[ $enemydown == 1 ]]; then
-        roomdialogue 
+        if [[ $1 -ne 1 ]]; then
+            roomdialogue 
+        fi
     fi
 }
 
@@ -149,15 +189,15 @@ renderHUD() {
     renderbar
     tput cup 0 0
     printf '\033[H'
-    echo "|===========================================================================|"
-    echo "|${G}~~HP: $bar${RE}|"
+    echo "${C}|===========================================================================|"
+    echo "|${G}~~HP: $bar${C}|"
     if [[ enemyfight -eq 1 ]]; then
         echo "|                                                                           |"
         echo "|~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|"
-        echo "|${RB}~~Enemy HP: $enemybar${RE}|"
-        echo " \_________________________________________________________________________/"
+        echo "|${RB}~~Enemy HP: $enemybar${C}|"
+        echo " \_________________________________________________________________________/${RE}"
     else
-        echo " \_________________________________________________________________________/"
+        echo " \_________________________________________________________________________/${RE}"
     fi
     echo
 }
@@ -188,6 +228,8 @@ while true ; do
     command=0
     retry=0
     enemytHP=$test
+    enemybeaten=0
+    potlooked=0
 
     resetenemy
     renderHUD
