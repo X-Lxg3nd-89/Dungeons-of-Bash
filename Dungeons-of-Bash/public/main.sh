@@ -99,7 +99,7 @@ roomdialogue() {
 
 resetenemy() {
     case $enemy in
-        1) enemyATK=50 ; enemytHP=5 ; enemytype="Rat";;
+        1) enemyATK=2 ; enemytHP=5 ; enemytype="Rat";;
         2) enemyATK=4 ; enemytHP=10 ; enemytype="Goblin";;
         3) enemyATK=6 ; enemytHP=15 ; enemytype="Skeleton";;
         5) enemyATK=8 ; enemytHP=20 ; enemytype="Zombified Knight";;

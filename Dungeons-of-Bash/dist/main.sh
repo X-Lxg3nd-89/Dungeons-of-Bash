@@ -1,23 +1,54 @@
 #!/bin/bash
 
+R=$'\033[0;31m' 
+RB=$'\033[1;31m'  
+G=$'\033[1;32m'   
+Y=$'\033[0;33m'   
+B=$'\033[1;34m' 
+C=$'\033[1;36m'   
+RE=$'\033[0m'      
+
 evaluate() {
     case $1 in
         attack)
-            rngATK=$((RANDOM%ATK + 1))
-            enemyHP=$((enemyHP-rngATK))
-            if [[ $rngATK == $ATK ]]; then
-                typewrite "Critical Hit! You dealt $rngATK damage. " "0.04"
+            if [[ enemyfight -eq 1 ]]; then
+                rngATK=$((RANDOM%ATK + 1))
+                enemyHP=$((enemyHP-rngATK))
+                if [[ $rngATK == $ATK ]]; then
+                    typewrite "${RB}Critical Hit!${G} You dealt $rngATK damage.${RE}" "0.03"
+                else
+                    typewrite "${R}You dealt $rngATK damage.${RE}" "0.03"
+                fi
+                sleep 0.4
+                if [[ $enemyHP -lt 1 ]]; then
+                    typewrite "${G}You defeated the $enemytype ${RE}" 
+                    enemydown=1  
+                    enemyfight=0 
+                    if [[ $enemy == 2 ]]; then
+                        echo
+                        typewrite "${G}YOU WIN." "0.2"
+                        sleep 2
+                        exit 0
+                    fi
+                else 
+                    rngDMG=$((RANDOM%enemyATK + 1))
+                    typewrite "${R}Enemy dealt $rngDMG Damage to you.${RE}" "0.02"
+                    HP=$((HP-rngDMG))
+                    if [[ $HP -lt 1 ]]; then
+                    echo
+                        typewrite "${RB}YOU DIED. Retry? (y/n):${RE}" "0.2"
+                        read -e -n 1 retry
+                        if [[ $retry == "y" || $retry == "n" ]]; then
+                            retry=$retry
+                        else
+                            retry="n"
+                        fi
+                    fi
+                fi
             else
-                typewrite "You dealt $rngATK damage." "0.04"
+                typewrite "${R}There is no enemy to fight.${RE}"
             fi
-            sleep 0.2
-            if [[ $enemyHP -lt 1 ]]; then
-                typewrite "You defeated $enemytype" 
-                enemydown=1   
-            else 
-                rngDMG=$((RANDOM%enemyATK))
-                typewrite "Enemy dealt $rngDMG Damage to you. $enemyHP"
-            fi
+            sleep 1
             ;;
         go*)
             read -r one two <<< "$1"
@@ -25,19 +56,27 @@ evaluate() {
                 north)
                     if [[ "$validdir" == *1* ]]; then 
                         typewrite "Going north" 
+                        if [[ $room -eq 1 ]]; then
+                            room=2
+                            dia=0
+                            manageroom
+                        fi
                     else
-                        typewrite "There is no path in that direction."
+                        typewrite "${R}There is no path in that direction.${RE}"
                     fi
                     ;;
             esac
+            if [[ ! "$retry" == "y" && "$retry" != "n" ]]; then
+                sleep 1
+            fi 
             ;;
         help)
-            echo " Available Commands:
+            echo "${B} Available Commands:
     go north/south/east/west - Traverse the map.
-    attack - fight the current enemy in front. you deal a random damage from 1 to your max $ATK. The enemy will deal back damage to you.
-    flee - Retreat from the fight and the enemy stays where it is.
-    use potion - Use a Health regen potion which restores health (if you have collected one)
-    open chest - If you are near one, you can open it. " ;;
+    attack - fight the current enemy in front. you deal a random damage from 1 to your max $ATK. The enemy will deal back damage to you.${RE} " ; sleep 5 ;;
+        *)
+            echo "${R}Invalid Command"
+            sleep 0.5
     esac
 }
 
@@ -45,47 +84,135 @@ typewrite() {
     for ((i=0 ; i<${#1} ; i++)); do
         temp=${1:i:1}
         echo -n "$temp"
-        #sleep ${2:-0.05}
-        sleep 0.005
+        sleep ${2:-0.05}
     done
     echo
 }
 
 roomdialogue() {
     case $room in
-        1) typewrite "The treasury (east) and Armoury (north) are unlocked!" ; validdir=12 ;;
+        1) typewrite "${G}The Armoury [ North ] is unlocked!" ; validdir=12 ;;
     esac
+    enemyfight=0
+    sleep 1
+}
+
+resetenemy() {
+    case $enemy in
+        1) enemyATK=2 ; enemytHP=5 ; enemytype="Rat";;
+        2) enemyATK=4 ; enemytHP=10 ; enemytype="Goblin";;
+        3) enemyATK=6 ; enemytHP=15 ; enemytype="Skeleton";;
+        5) enemyATK=8 ; enemytHP=20 ; enemytype="Zombified Knight";;
+        6) enemyATK=10 ; enemytHP=40 ; enemytype="Dungeon Boss";;
+    esac
+    enemyHP=$enemytHP
 }
 
 manageroom() {
-    if [[ $room == 1 && $dia == 0 ]]; then
-        typewrite "You have reached at the entrance. To your north there is an Armoury. To east there is a treasury. In the entrace room there is a Rat [5 HP]. You cannot continue without defeating the Rat." "0.03"
-        case $enemy in
-            1) enemyATK=2 ; enemyHP=5 ; enemytype="Rat";;
-            2) enemyATK=4 ; enemyHP=10 ; enemytype="Goblin";;
-            3) enemyATK=6 ; enemyHP=15 ; enemytype="Skeleton";;
-            5) enemyATK=8 ; enemyHP=20 ; enemytype="Zombified Knight";;
-            6) enemyATK=10 ; enemyHP=40 ; enemytype="Dungeon Boss";;
-        esac
-        dia=1
+    if [[ $dia == 0 ]]; then
+        if [[ $room == 1 ]]; then
+            typewrite "${B}You have reached at the entrance. To your north there is an ${B}Armoury${B}. To east there is a treasury [LOCKED]. In the entrace room there is a ${RB}Rat [5 HP]${R}. You cannot continue without defeating the Rat.${RE}" "0.03"
+            dia=1
+            enemyfight=1
+            enemy=1
+            resetenemy
+            sleep 1
+        fi
+        if [[ $room == 2 ]]; then
+            typewrite "${B}You have reached the Armoury. In front of you stands a ${RB}Goblin [10 HP]${RE}"
+            typewrite "${G}You found a Health Potion! HP +5${RE}"
+            HP=$((HP+5))
+            if [[ $HP -gt 10 ]]; then
+                HP=10
+            fi
+            dia=1
+            enemyfight=1
+            enemydown=0
+            enemy=2
+            resetenemy
+            sleep 1
+        fi
     fi
     if [[ $enemydown == 1 ]]; then
-        roomdialogue 1
+        roomdialogue 
     fi
 }
 
-room=1
-HP=10
-ATK=5
-dia=0
-enemy=1
-enemydown=0
+renderHUD() {
+    clear
+    renderbar
+    tput cup 0 0
+    printf '\033[H'
+    echo "|===========================================================================|"
+    echo "|${G}~~HP: $bar${RE}|"
+    if [[ enemyfight -eq 1 ]]; then
+        echo "|                                                                           |"
+        echo "|~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|"
+        echo "|${RB}~~Enemy HP: $enemybar${RE}|"
+        echo " \_________________________________________________________________________/"
+    else
+        echo " \_________________________________________________________________________/"
+    fi
+    echo
+}
 
-typewrite "Welcome to Dungeons of Bash."
-typewrite "type 'help' for Available commands"
+renderbar() {
+    bar=""
+    barpercent=$((HP*68/tHP))
+    for (( i=0; i<$barpercent; i++)); do
+        bar="$bar#"
+    done
+    bar+=$(printf '_%.0s' $(seq 1 $((69 - ${#bar}))))
+    enemybar=""
+    enemypercent=$((enemyHP*62/enemytHP))
+    for (( j=0; j<$enemypercent; j++)); do
+        enemybar="$enemybar#"
+    done
+    enemybar+=$(printf '_%.0s' $(seq 1 $((63 - ${#enemybar})))-1)
+} 
 
-while [[ true ]]; do
+while true ; do
+    room=1
+    tHP=10
+    HP=$tHP
+    ATK=5
+    dia=0
+    enemy=1
+    enemydown=0
+    command=0
+    retry=0
+    enemytHP=$test
+
+    resetenemy
+    renderHUD
+
+    typewrite "${B}Welcome to Dungeons of Bash."
+    typewrite "type ${G}'help'${B} for Available commands${RE}"
+
+    read -n 1 -p "${B}Enter? (y/n): " enter
+    echo
+    if [[ "$enter" == "n" ]]; then 
+        echo "${R}Well you dont have an option...${RE}"
+    fi
     manageroom
-    read -e -p "> " input
-    evaluate "$input"
+    renderHUD
+
+    while [[ true ]]; do
+        if [[ $retry == "y" || $retry == "n" ]]; then
+            break
+        else
+            read -e -p "${C}> " input
+
+            evaluate "$input"
+            manageroom
+            renderHUD
+        fi
+    done
+    if [[ $retry == "y" ]]; then
+        enemyfight=0
+        renderHUD
+        continue
+    else
+        break
+    fi
 done
