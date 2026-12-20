@@ -84,7 +84,8 @@ typewrite() {
     for ((i=0 ; i<${#1} ; i++)); do
         temp=${1:i:1}
         echo -n "$temp"
-        sleep ${2:-0.05}
+        sleep 0.005
+        #sleep ${2:-0.05}
     done
     echo
 }
