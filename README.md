@@ -2,6 +2,8 @@
 
 A Classic Dungeon crawler game with rooms and enemies to fight with commands!
 
+![alt text](image.png)
+
 # Features
 
 ( Currently there is only 2 rooms and 2 enemies. I plan to add more later.)
