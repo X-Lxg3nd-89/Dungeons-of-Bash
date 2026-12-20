@@ -24,7 +24,7 @@ evaluate() {
                     typewrite "${G}You defeated the $enemytype ${RE}" 
                     enemydown=1  
                     enemyfight=0 
-                    if [[ $enemy == 2 ]]; then
+                    if [[ $enemy == 5 ]]; then
                         echo
                         typewrite "${G}YOU WIN." "0.2"
                         sleep 2
@@ -61,6 +61,13 @@ evaluate() {
                             dia=0
                             manageroom
                         fi
+                    elif [[ "$validdir" == *2* ]]; then
+                        typewrite "Going east" 
+                        if [[ $room -eq 1 ]]; then
+                            room=3
+                            dia=0
+                            manageroom
+                        fi
                     else
                         typewrite "${R}There is no path in that direction.${RE}"
                     fi
@@ -92,7 +99,7 @@ typewrite() {
 
 roomdialogue() {
     case $room in
-        1) typewrite "${G}The Armoury [ North ] is unlocked!" ; validdir=12 ;;
+        1) typewrite "${G}The Armoury [ North ] and Treasury [ East ] are unlocked!" ; validdir=12 ;;
     esac
     enemyfight=0
     sleep 1
@@ -112,27 +119,25 @@ resetenemy() {
 manageroom() {
     if [[ $dia == 0 ]]; then
         if [[ $room == 1 ]]; then
-            typewrite "${B}You have reached at the entrance. To your north there is an ${B}Armoury${B}. To east there is a treasury [LOCKED]. In the entrace room there is a ${RB}Rat [5 HP]${R}. You cannot continue without defeating the Rat.${RE}" "0.03"
-            dia=1
-            enemyfight=1
+            typewrite "${B}You have reached at the entrance. To your ${C}North${B} there is an ${BB}Armoury${B}. To ${C}East${B} there is a ${BB}treasury${B}. In the entrace room there is a ${RB}Rat [5 HP]${R}. You cannot continue without defeating the Rat.${RE}" "0.03"
             enemy=1
-            resetenemy
-            sleep 1
         fi
         if [[ $room == 2 ]]; then
-            typewrite "${B}You have reached the Armoury. In front of you stands a ${RB}Goblin [10 HP]${RE}"
-            typewrite "${G}You found a Health Potion! HP +5${RE}"
-            HP=$((HP+5))
-            if [[ $HP -gt 10 ]]; then
-                HP=10
-            fi
-            dia=1
-            enemyfight=1
-            enemydown=0
+            typewrite "${B}You have reached the Armoury. To the ${C}North${B} there is a giant hall. In front of you stands a ${RB}Goblin [10 HP]${RE}"
+            typewrite "${G}You found a Health Potion! It has been added to your inventory. To use it, type u{RE}"
             enemy=2
-            resetenemy
-            sleep 1
         fi
+        if [[ $room == 3 ]]; then
+            typewrite "${B}You have reached the Treasury. There are two chests, East & South. In front of you stands a ${RB}Skeleton [15 HP]${RE}"
+            if [[ $HP -eq 10 ]]; then
+                typewrite "${Y}(Maybe you should come back after going to the armoury.)${RE}"
+            fi
+            enemy=3
+        fi
+        dia=1
+        enemyfight=1
+        resetenemy
+        sleep 1
     fi
     if [[ $enemydown == 1 ]]; then
         roomdialogue 
