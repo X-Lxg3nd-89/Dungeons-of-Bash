@@ -133,36 +133,51 @@ evaluate() {
                 north)
                     if [[ "$validdir" == *1* ]]; then 
                         typewrite "Going north" 
+                        lastroom=$room
                         if [[ $room -eq 1 ]]; then
                             room=2
                         elif [[ $room -eq 2 ]]; then
                             room=4
                         fi
+                        dia=0
+                        manageroom
                     else
                         typewrite "${R}There is no path in that direction.${RE}"
-                    fi 
-                    dia=0
-                    manageroom ;;
+                    fi ;;
                 east)
                     if [[ "$validdir" == *2* ]]; then
                         typewrite "Going east" 
+                        lastroom=$room
                         if [[ $room -eq 1 ]]; then
                             room=3
                         fi
+                        dia=0
+                        manageroom
                     else
                         typewrite "${R}There is no path in that direction.${RE}"
-                    fi
-                    dia=0
-                    manageroom ;;
+                    fi ;;
+                south)
+                    if [[ "$validdir" == *4* ]]; then
+                        typewrite "Going south" 
+                        if [[ $room -eq 2 || $room -eq 3 ]]; then
+                            room=1
+                        elif [[ $room -eq 4 ]]; then
+                            room=$lastroom
+                        fi
+                        enemyfight=0; dia=0; manageroom 1
+                    else
+                        typewrite "${R}There is no path in that direction.${RE}"
+                    fi ;;
+
             esac
-            if [[ ! "$retry" == "y" && "$retry" != "n" ]]; then
+            if [[ "$retry" != "y" && "$retry" != "n" ]]; then
                 sleep 1
             fi 
             ;;
         help)
             echo "${B} Available Commands:
     go north/south/east/west - Traverse the map.
-    attack - fight the current enemy in front. you deal a random damage from 1 to your max $ATK. The enemy will deal back damage to you.${RE} " ; sleep 5.1 ;;
+    attack - fight the current enemy in front. you deal a random damage from 1 to your max $ATK. The enemy will deal back damage to you.${RE} " ; read -e nothing ;;
         *)
             echo "${R}Invalid Command"
             sleep 0.5
