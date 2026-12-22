@@ -97,9 +97,10 @@ evaluate() {
                 if [[ $enemyHP -lt 1 ]]; then
                     typewrite "${G}You defeated the $enemytype ${RE}" 
                     enemydown=1  
-                    if [[ $enemy -eq 5 ]]; then
+                    if [[ $enemy -eq 4 ]]; then
                         echo
                         typewrite "${G}YOU WIN." "0.2"
+                        echo
                         sleep 2
                         exit 0
                     elif [[ $enemy -eq 2 ]]; then
@@ -187,7 +188,11 @@ evaluate() {
         help)
             echo "${B} Available Commands:
     go north/south/east/west - Traverse the map.
-    attack - fight the current enemy in front. you deal a random damage from 1 to your max $ATK. The enemy will deal back damage to you.${RE} " ; read -e nothing ;;
+    attack - fight the current enemy in front. you deal a random damage from 1 to your max $ATK. The enemy will deal back damage to you.${RE} 
+    map - Display the full map and where you are
+    look- Tells the description of where you are and the rooms you can go to.
+    flee - retreat from a fight and go back to the previous room."
+        typewrite typewrite "${YB}Press [Enter] to continue.${RE}" "0.01" ; read -e nothing ;;
         *)
             echo "${R}Invalid Command"
             sleep 0.5
@@ -209,8 +214,7 @@ typewrite() {
     for ((i=0 ; i<${#1} ; i++)); do
         temp=${1:i:1}
         echo -n "$temp"        
-        sleep 0.003
-        #sleep ${2:-0.04}
+        sleep ${2:-0.04}
     done
     echo
 }
@@ -233,10 +237,10 @@ updateenemy() {
         1) enemyATK=2 ; enemytHP=5 ; enemytype="Rat";;
         2) enemyATK=4 ; enemytHP=10 ; enemytype="Goblin";;
         3) enemyATK=6 ; enemytHP=15 ; enemytype="Skeleton";;
-        5) enemyATK=8 ; enemytHP=20 ; enemytype="Zombified Knight";;
-        6) enemyATK=10 ; enemytHP=40 ; enemytype="Dungeon Boss";;
+        4) enemyATK=8 ; enemytHP=20 ; enemytype="Knight";;
+        5) enemyATK=10 ; enemytHP=40 ; enemytype="Dungeon Boss";;
     esac
-    if (( $enemy != 2 && $enemy != 3 )); then
+    if (( $enemy != 2 && $enemy != 3 && $enemy != 4)); then
         enemyHP=$enemytHP
     fi
 }
@@ -257,7 +261,7 @@ manageroom() {
                 if [[ enemybeaten -eq 1 ]]; then
                     typewrite "${B}You have reached the Armoury. To the ${C}North${B} there is a main hallway.  To the ${C}South${B} there is the entrance room.  In front of you stands a ${RB}Goblin [10 HP]${RE}"
                     if [[ $potlooked -eq 0 ]]; then
-                        typewrite "${G}You found a Health Potion! You health has been restored. ${RE}"
+                        typewrite "${G}You found a Health Potion! Your health has been restored. ${RE}"
                         HP=11
                         tHP=11
                         potlooked=1
@@ -269,7 +273,7 @@ manageroom() {
                 fi 
                 validdir=14 ;;
             3)
-                typewrite "${B}You have reached the Treasury. There are two chests, East & South. To the north there is the main hallway. To the ${C}South${B} there is the entrance room.  In front of you stands a ${RB}Skeleton [15 HP]${RE}"
+                typewrite "${B}You have reached the Treasury. To the north there is the main hallway. To the ${C}South${B} there is the entrance room.  In front of you stands a ${RB}Skeleton [15 HP]${RE}"
                 if [[ $tHP -eq 10 ]]; then
                     typewrite "${Y}(Maybe you should come back after going to the armoury.)${RE}"
                 fi
@@ -344,7 +348,7 @@ while true ; do
     room=1
     tHP=10
     HP=$tHP
-    ATK=35
+    ATK=5
     dia=0
     enemy=1
     enemydown=0
@@ -359,9 +363,6 @@ while true ; do
 
     updateenemy
     renderHUD
-
-    evaluate "map"
-    read -e nothingg
 
     typewrite "${B}Welcome to Dungeons of Bash."
     typewrite "type ${G}'help'${B} for Available commands${RE}"
