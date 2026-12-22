@@ -16,49 +16,44 @@ evaluate() {
         map)
             echo "${YB} The Dungeon's Layout:${C}
 
-                     __________________
-                    /                  \ 
-                    |                  |
-                    | ${B}[ Main hallway ]${C} |"
+         ______________________ 
+        /                      \ 
+        |                      |
+        |   ${B}[ Main hallway ]${C}   |_________________"
             if [[ $room -eq 4 ]]; then
 
-                echo "                    | --You are here-- |"
+                echo "        |   --You are here--   |                 |"
             else
-                echo "                    |                  |"
+                echo "        |                      |                 |"
             fi
-            echo "                    \__________________/"
-
-            echo "                             /\ 
-                            /  \ 
-                      _____/    \_____
-         ____________/____        ____\____________
-        /                 \      /                 \ 
-        |                 |      |                 |
-        |   ${RB}[ Armoury ]${C}   |      |   ${YB}[ Treasury ]${C}  |"
+            echo "        \______________________/                 |
+                  |                              |
+         _________|_______               ________|________
+        /                 \             /                 \ 
+        |                 |             |                 |
+        |   ${RB}[ Armoury ]${C}   |             |   ${YB}[ Treasury ]${C}  |"
             if [[ $room -eq 2 ]]; then
-                echo "        | --you are here--|      |                 |"
+                echo "        | --you are here--|             |                 |"
             elif  [[ $room -eq 3 ]]; then
-                echo "        |                 |      | --you are here--|"
+                echo "        |                 |             | --you are here--|"
             else
-                echo "        |                 |      |                 |"
+                echo "        |                 |             |                 |"
             fi
-            echo "        |                 |      |                 |
-        \_________________/      \_________________/
-                    \                 /
-                     \_____      ____/
-                           \    /
-                            \  /
-                      _______\/_______
-                     /                \ 
-                     |                |
-                     |  ${G}[ Entrance ]${C}  |"
+            echo "        |                 |             |                 |
+        \_________________/             \_________________/
+                 |                               |
+         ________|_______                        |
+        /                \                       |
+        |                |                       |
+        |  ${G}[ Entrance ]${C}  |_______________________|"
             if [[ $room -eq 1 ]]; then
 
-                echo "                     |--You are here--|"
+            echo "        |--You are here--|"
             else
-                echo "                     |                |"
+            echo "        |                |"
             fi
-            echo "                     \________________/"
+            echo "        |                |"
+            echo "        \________________/"
             echo
 
             typewrite "${YB}Press [Enter] to continue.${RE}" "0.01"
@@ -364,6 +359,9 @@ while true ; do
 
     updateenemy
     renderHUD
+
+    evaluate "map"
+    read -e nothingg
 
     typewrite "${B}Welcome to Dungeons of Bash."
     typewrite "type ${G}'help'${B} for Available commands${RE}"
