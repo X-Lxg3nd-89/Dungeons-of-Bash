@@ -6,19 +6,22 @@ A Classic Dungeon crawler game with rooms and enemies to fight with commands!
 
 # Features
 
-- Currently there are 4 rooms and 4 enemies
+- Currently there are 5 rooms and 5 enemies
 - A Custom HUD for player and enemy health!
-- Four rooms- Entrance, Armoury Treasury, and Main hallway
-- Four enemies - Rat [5 HP], Goblin [10 HP], Skeleton [15 HP] and Knight [20 HP]
+- Five rooms- Entrance, Armoury Treasury, Main hallway, and The Exit Room
+- Five enemies - Rat [5 HP], Goblin [10 HP], Skeleton [15 HP], Knight [20 HP], and Dungeon Boss [40 HP]
 - The player can send commands to progress the game.
-    - 'attack' : Fight the enemy. Both the enemy and the player will take damage.
-    - 'flee' : Go back to the previous room even in between a fight. The enemy's health will be saved.
-    - 'go north' : or any direction like east, to traverse the map.
-    - 'look' : explain where you are and the ways in which you can go.
-    - 'map' : Display the whole map and tells you where you are.
-    - 'help' : List out the available commands.
-- In the armoury, after defeating the Goblin, You will get a sword with a random rarity. Higher rarity means more attack damage.
-- If you defeat the Knight, You win.
+    - `attack` : Fight the enemy. Both the enemy and the player will take damage.
+    - `flee` : Go back to the previous room even in between a fight. The enemy`s health will be saved.
+    - `use potion` : Use a health potion if the player has found one.
+    - `open chest` : Open a loot chest
+    - `go north` : or any direction like east, to traverse the map.
+    - `look` : explain where you are and the ways in which you can go.
+    - `map` : Display the whole map and tells you where you are.
+    - `help` : List out the available commands.
+- In the armoury, after defeating the Goblin, You will get a sword and body armor with a random rarity. Higher rarity means more attack damage / Max Health.
+- In the treasury, You will find two chests. In one of those you have a chance to get a helmet with random rarity
+- If you defeat the Dungeon Boss, You can escape from the dungeon. 
 
 ## How to run it
 
@@ -28,3 +31,9 @@ Hosted with BrowserPod on Vercel.
 ## What i learned
 
 This was a very fun project and i plan on expanding this more. I could only get so much done in ~10 hours. I enjoyed making this and learned a lot about using fuctions and better code structure. I would love to add more features like an inventory, custom potions, Armour for more HP, etc. 
+
+## Reviewer`s Note
+
+This project has gone through several updates and with each one i add more stuff. the one i shipped may be an older code, but the DEMO URL stays fully updated to latest version. So the project will have more features than whats listed in the ship info. So kindly ignore the parts which arent listed. 
+
+If you are finding this hard to beat or impossible, you can use the command `hack` to enable **God mode**.

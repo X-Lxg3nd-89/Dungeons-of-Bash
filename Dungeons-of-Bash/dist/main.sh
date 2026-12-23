@@ -58,7 +58,7 @@ evaluate() {
             echo "        \________________/"
             echo
 
-            typewrite "${YB}Press [Enter] to continue.${RE}" "0.01"
+            typewrite "${YB}Press [Enter] to continue.${RE}" "0.001"
             read -e nothing 
             ;;                
         look)
@@ -71,13 +71,14 @@ evaluate() {
             ;;
         flee)
             if [[ $room == 1 ]]; then
-                typewrite "${Y}You cannot go back from here.${RE}" "0.05"
+                typewrite "${Y}You cannot go back from here.${RE}" 
                 sleep 0.5
             else
                 case $room in
                     2) room=1;;
                     3) room=1;;
-                    4) room=$lastroom
+                    4) room=$lastroom;;
+                    5) room=4; typewrite "${R}Bro whyd you come back" ;;
                 esac
                 enemyfight=0; dia=0; manageroom 1
             fi ;;
@@ -108,27 +109,23 @@ evaluate() {
                     skeletonHP=$enemyHP
                 fi
                 if [[ $rngATK == $ATK ]]; then
-                    typewrite "${RB}Critical Hit!${G} You dealt $rngATK damage.${RE}" "0.03"
+                    typewrite "${RB}Critical Hit!${G} You dealt $rngATK damage.${RE}" 
                 else
-                    typewrite "${R}You dealt $rngATK damage.${RE}" "0.03"
+                    typewrite "${R}You dealt $rngATK damage.${RE}" 
                 fi
                 sleep 0.4
                 if [[ $enemyHP -lt 1 ]]; then
                     typewrite "${G}You defeated the $enemytype ${RE}" 
                     enemydown=1  
-                    if [[ $enemy -eq 4 ]]; then
-                        echo
-                        typewrite "${G}YOU WIN." "0.2"
-                        echo
-                        sleep 0.5
-                        exit 0
+                    if [[ $enemy -eq 5 ]]; then
+                        typewrite "${GL}You have finally escaped the ${YB}dungeons... of \$BASH.${GL} Thank you so much for playing this game."
                     elif [[ $enemy -eq 2 ]]; then
                         roll
                         rollarmor
                     fi
                 else 
                     rngDMG=$((RANDOM%enemyATK + 1))
-                    typewrite "${R}Enemy dealt $rngDMG Damage to you.${RE}" "0.02"
+                    typewrite "${R}Enemy dealt $rngDMG Damage to you.${RE}"
                     HP=$((HP-rngDMG))
                     if [[ $HP -lt 1 ]]; then
                         echo
@@ -150,11 +147,20 @@ evaluate() {
             ;;
         open*)
             if [[ $chestnum -eq 1 ]]; then
-                if [[ $rngloot -eq 0 ]]; then
-                    typewrite "${G}You found a Health Potion! It has been added to your inventory."
-                    inv["pot2"]=1
+                if [[ $chestopened -ne 1 && $chestopened -ne 3 ]];then
+                    if [[ $rngloot -eq 0 ]]; then
+                        typewrite "${G}You found a Health Potion! It has been added to your inventory."
+                        inv["pot2"]=1
+                    else
+                        rollhelm
+                    fi
+                    if [[ $chestopened -eq 2 ]];then
+                        chestopened=3
+                    else
+                        chestopened=1
+                    fi
                 else
-                    rollhelm
+                    typewrite "You already opened this chest."
                 fi
             elif [[ $chestnum -eq 2 ]]; then
                 if [[ $rngloot -eq 1 ]]; then
@@ -163,10 +169,20 @@ evaluate() {
                 else
                     rollhelm
                 fi    
+                if [[ $chestopened -eq 1 ]];then
+                    chestopened=3
+                else
+                    chestopened=2
+                fi
             fi 
-            typewrite "${YB}Press [Enter] to continue.${RE}" "0.01"
+            typewrite "${YB}Press [Enter] to continue.${RE}" "0.001"
             read -e nothing ;;
-
+        hack)
+            typewrite "${YB}God Mode enabled"
+            sleep 0.5 
+            ATK=50
+            tHP=100
+            HP=$tHP;;
         go*)
             read -r one two <<< "$1"
             case $two in
@@ -178,11 +194,20 @@ evaluate() {
                             room=2
                         elif [[ $room -eq 2 || $room -eq 3 ]]; then
                             room=4
+                        elif [[ $room -eq 4  ]]; then
+                            room=5
+                        elif [[ $room -eq 5 ]]; then
+                            echo
+                            typewrite "${G}YOU HAVE ESCAPED." "0.2"
+                            echo
+                            sleep 0.5
+                            exit 0
                         fi
                         dia=0
                         manageroom
                     else
                         typewrite "${R}There is no path in that direction.${RE}"
+                        sleep 0.5
                     fi ;;
                 east)
                     if [[ "$validdir" == *2* ]]; then
@@ -190,17 +215,27 @@ evaluate() {
                         lastroom=$room
                         if [[ $room -eq 1 ]]; then
                             room=3
+                            dia=0
                             manageroom
                         elif [[ $room -eq 3 ]]; then
-                            typewrite "There is a loot chest. Open it?"
-                            chestnum=1
+                            if [[ $chestopened -ne 1 && $chestopened -ne 3 ]]; then
+                                typewrite "${P}There is a loot chest. Open it?"
+                                chestnum=1
+                                typewrite "${YB}Press [Enter] to continue.${RE}" "0.001"
+                                read -e nothing
+                            fi
                         elif [[ $room -eq 4 ]]; then
                             room=3
-                            manageroom 1
+                            dia=0
+                            if [[ $enemybeaten -eq 2 ]]; then
+                                manageroom
+                            else
+                                manageroom 1
+                            fi
                         fi
-                        dia=0
                     else
                         typewrite "${R}There is no path in that direction.${RE}"
+                        sleep 0.5
                     fi ;;
                 south)
                     if [[ "$validdir" == *4* ]]; then
@@ -209,18 +244,29 @@ evaluate() {
                             room=1
                         elif [[ $room -eq 4 ]]; then
                             room=$lastroom
+                        elif [[ $room -eq 5 ]]; then
+                            typewrite "${R}Bro whyd you come back"
+                            room=4
                         fi
                         enemyfight=0; dia=0; manageroom 1
                     else
                         typewrite "${R}There is no path in that direction.${RE}"
+                        sleep 0.5
                     fi ;;
                 west)
                     if [[ "$validdir" == *3* ]]; then
                         typewrite "Going West"
                         if [[ $room -eq 3 ]]; then
-                            typewrite "There is a loot chest. Open it?"
-                            chestnum=2
+                            if [[ $chestopened -ne 2 && $chestopened -ne 3 ]]; then
+                                typewrite "${P}There is a loot chest. Open it?"
+                                chestnum=2
+                                typewrite "${YB}Press [Enter] to continue.${RE}" "0.001"
+                                read -e nothing
+                            fi
                         fi
+                    else
+                        typewrite "${R}There is no path in that direction.${RE}"
+                        sleep 0.5
                     fi ;;
             esac
             ;;
@@ -229,9 +275,11 @@ evaluate() {
     go north/south/east/west - Traverse the map.
     attack - fight the current enemy in front. you deal a random damage from 1 to your max $ATK. The enemy will deal back damage to you.${RE} 
     map - Display the full map and where you are
+    open chest - Open a chest (duh)
+    use potion - Use a potion (if you have it.)
     look- Tells the description of where you are and the rooms you can go to.
     flee - retreat from a fight and go back to the previous room."
-        typewrite typewrite "${YB}Press [Enter] to continue.${RE}" "0.01" ; read -e nothing ;;
+        typewrite typewrite "${YB}Press [Enter] to continue.${RE}" "0.001" ; read -e nothing ;;
         *)
             echo "${R}Invalid Command"
             sleep 0.5
@@ -241,31 +289,31 @@ evaluate() {
 rollarmor() {
     rngarmor=$((RANDOM%4+1))
     case $rngarmor in
-        1) typewrite "${GL}You found an ${G}old leather armor! ${GL}max HP increased by 1." ; tHP+=1 ;;
-        2) typewrite "${GL}You found a ${B}rusted chainmail armor! ${GL}max HP increased by 2." ; tHP+=2 ;;
-        3) typewrite "${GL}You found an ${YB}iron armor! ${GL}max HP increased by 3." ; tHP+=3 ;;
-        4) typewrite "${P}You found a medieval knight armor! max HP increased by 4." ; tHP+=4 ;;
+        1) typewrite "${GL}You found an ${G}old leather armor! ${GL}max HP increased by 1." ; tHP=$((tHP+1)) ;;
+        2) typewrite "${GL}You found a ${B}rusted chainmail armor! ${GL}max HP increased by 2." ; tHP=$((tHP+2)) ;;
+        3) typewrite "${GL}You found an ${YB}iron armor! ${GL}max HP increased by 3." ; tHP=$((tHP+3)) ;;
+        4) typewrite "${P}You found a medieval knight armor! max HP increased by 4." ; tHP=$((tHP+4)) ;;
     esac
 }
 
 rollhelm() {
     rnghelmet=$((RANDOM%4+1))
     case $rnghelmet in
-        1) typewrite "${GL}You found an old rusty helmet! ${G}max HP increased by 1." ; tHP+=1 ;;
-        2) typewrite "${GL}You found a hard helmet! ${G}max HP increased by 2." ; tHP+=2 ;;
-        3) typewrite "${GL}You found an iron helmet! ${G}max HP increased by 3." ; tHP+=3 ;;
-        4) typewrite "${P}You found an indestructible helmet! ${G}max HP increased by 4." ; tHP+=4 ;;
+        1) typewrite "${GL}You found an old rusty helmet! ${G}max HP increased by 1." ; tHP=$((tHP+1)) ;;
+        2) typewrite "${GL}You found a hard helmet! ${G}max HP increased by 2." ; tHP=$((tHP+2)) ;;
+        3) typewrite "${GL}You found an iron helmet! ${G}max HP increased by 3." ; tHP=$((tHP+3)) ;;
+        4) typewrite "${P}You found an indestructible helmet! ${G}max HP increased by 4." ; tHP=$((tHP+4)) ;;
     esac
 }
 
 roll() {
     rng=$((RANDOM%5 + 1))
     case $rng in
-        1) typewrite "${GL}You found a ${RE}common${GL} sword! Attack damage has been increased to 6." ; ATK=6 ;;
-        2) typewrite "${GL}You found an ${G}Uncommon${GL} sword! Attack damage has been increased to 7." ; ATK=7 ;;
-        3) typewrite "${GL}You found a ${B}Rare${GL} sword! Attack damage has been increased to 8." ; ATK=8 ;;
-        4) typewrite "${GL}You found a ${YB}Legendary${GL} sword! Attack damage has been increased to 9." ; ATK=9 ;;
-        5) typewrite "${P}You found a Mythic sword! Attack damage has been increased to 10." ; ATK=10 ;;
+        1) typewrite "${GL}You found a ${RE}common${GL} sword! Attack damage has been increased from 5 --> 6." ; ATK=$((ATK+1)) ;;
+        2) typewrite "${GL}You found an ${G}Uncommon${GL} sword! Attack damage has been increased from 5 --> 7." ; ATK=$((ATK+2)) ;;
+        3) typewrite "${GL}You found a ${B}Rare${GL} sword! Attack damage has been increased from 5 --> 8." ; ATK=$((ATK+3)) ;;
+        4) typewrite "${GL}You found a ${YB}Legendary${GL} sword! Attack damage has been increased from 5 --> 9." ; ATK=$((ATK+4)) ;;
+        5) typewrite "${P}You found a Mythic sword! Attack damage has been increased from 5 --> 10." ; ATK=$((ATK+5)) ;;
     esac 
 }
 
@@ -273,8 +321,8 @@ typewrite() {
     for ((i=0 ; i<${#1} ; i++)); do
         temp=${1:i:1}
         echo -n "$temp"        
-        sleep 0.002
-        #sleep ${2:-0.04}
+        #sleep 0.002
+        sleep ${2:-0.007}
     done
     echo
 }
@@ -284,11 +332,12 @@ roomdialogue() {
         case $room in
             1) typewrite "${G}The Armoury [ North ] and Treasury [ East ] are unlocked." ; enemybeaten=1 ; validdir=12 ;;
             2) typewrite "${G}The main hallway [ North ] is unlocked." ; enemybeaten=2 ; wentarm=1;  validdir=14 ;;
-            3) typewrite "${G}The main hallway [ North ] is unlocked." ; enemybeaten=3 ; validdir=1234 ;;
+            3) typewrite "${G}The main hallway [ North ] is unlocked. There are loot chests [ East ] and [ West ]." ; enemybeaten=3 ; validdir=1234 ;;
             4) typewrite "${G}The Exit room [ North ] is unlocked." ; enemybeaten=4 ; validdir=142 ;;
+            5) typewrite "${YB}The Exit doors have been unlocked. So far, traveller, you may rest now. Go north, and you have escaped." ; enemybeaten=5 ; validdir=14 ;;
         esac
         enemyfight=0
-        typewrite "${YB}Press [Enter] to continue.${RE}" "0.01"
+        typewrite "${YB}Press [Enter] to continue.${RE}" "0.001"
         read -e nothing
     fi
 }
@@ -311,13 +360,14 @@ manageroom() {
         case $room in
             1)  
                 if [[ $enemybeaten -eq 0 ]]; then
-                    typewrite "${B}You have reached at the entrance. To your ${C}North${B} there is an ${BB}Armoury${B}. To ${C}East${B} there is a ${BB}treasury.${RE}" "0.03"
-                    typewrite "${B}In the entrace room there is a ${RB}Rat [5 HP]${R}. You cannot continue without defeating the enemy.${RE}" "0.03"
+                    typewrite "${B}You have reached at the entrance. To your ${C}North${B} there is an ${BB}Armoury${B}. To ${C}East${B} there is a ${BB}treasury.${RE}" 
+                    typewrite "${B}In the entrace room there is a ${RB}Rat [5 HP]${R}. You cannot continue without defeating the enemy.${RE}" 
+                    validdir=0
                     enemy=1 
                 else
-                    typewrite "${B}You have reached at the entrance. To your ${C}North${B} there is an ${BB}Armoury${B}. To ${C}East${B} there is a ${BB}treasury.${RE}" "0.03"
-                fi
-                validdir=12 ;;
+                    typewrite "${B}You have reached at the entrance. To your ${C}North${B} there is an ${BB}Armoury${B}. To ${C}East${B} there is a ${BB}treasury.${RE}" 
+                    validdir=12
+                fi ;;
             2)
                 if [[ $enemybeaten -eq 1 ]]; then
                     typewrite "${B}You have reached the Armoury. To the ${C}North${B} there is a main hallway.  To the ${C}South${B} there is the entrance room.  In front of you stands a ${RB}Goblin [10 HP]${RE}"
@@ -328,10 +378,11 @@ manageroom() {
                     fi
                     enemyHP=$goblinHP
                     enemy=2
+                    validdir=4
                 else
                     typewrite "${B}You have reached the Armoury. To the ${C}North${B} there is a giant hall. To the ${C}South${B} there is the entrance room. ${RE}"
-                fi 
-                validdir=14 ;;
+                    validdir=14
+                fi ;;
             3)  
                 if [[ $enemybeaten -eq 1 || $enemybeaten -eq 2 ]]; then
                     typewrite "${B}You have reached the Treasury. To the north there is the main hallway. To the ${C}South${B} there is the entrance room.  In front of you stands a ${RB}Skeleton [15 HP]${RE}"
@@ -340,19 +391,31 @@ manageroom() {
                     fi
                     enemyHP=$skeletonHP
                     enemy=3
+                    validdir=234
                 else
-                    typewrite "${B}You have reached the Treasury. To the north there is the main hallway. To the ${C}South${B} there is the entrance room."
-                fi
-                validdir=1234 ;;
+                    typewrite "${B}You have reached the Treasury. To the north there is the main hallway. To the ${C}South${B} there is the entrance room. East and West are loot chests."
+                    validdir=1234
+                fi ;;
             4)
                 if [[ $enemybeaten -eq 2 || $enemybeaten -eq 3 ]]; then
                     typewrite "${B}You have reached the main hallway. The atmosphere is eerie. To the north the exit is faintly visible. To the ${C}South${B} there is the Armoury and ${C}east${B} is the treasury.  In front of you stands a ${RB}Knight [20 HP]${RE}"   
                     enemyHP=$knightHP
                     enemy=4
+                    validdir=42
                 else
                     typewrite "${B}You have reached the main hallway. The atmosphere is eerie. To the north the exit is faintly visible. To the ${C}South${B} there is the Armoury and ${C}east${B} is the treasury."
+                    validdir=142
+                fi ;;
+            5)
+                if [[ $enemybeaten -eq 4 ]]; then
+                    typewrite "${B}You have reached the Exit room. The Giant metal doors stand there, behind the ${RB}Dungeon boss [40 HP]${B}. Defeat it to find your way to victory."
+                    enemyHP=$bossHP
+                    enemy=5
+                    validdir=4
+                else
+                    typewrite "${B}You have reached the Exit room. Go north, and you have escaped."
+                    validdir=14
                 fi
-                validdir=142 ;;
 
         esac
         if [[ $1 -eq 1 ]]; then
@@ -369,7 +432,7 @@ manageroom() {
             fi
         fi
         dia=1
-        typewrite "${YB}Press [Enter] to continue.${RE}" "0.01"
+        typewrite "${YB}Press [Enter] to continue.${RE}" "0.001"
         read -e nothing
     fi
     if [[ $enemydown == 1 ]]; then
@@ -385,7 +448,7 @@ renderHUD() {
     tput cup 0 0
     printf '\033[H'
     echo "${C}|===========================================================================|"
-    echo "|${G}~~HP: $bar${C}| [$HP]"
+    echo "|${G}~~HP: $bar${C}| [$HP/$tHP]"
     if [[ enemyfight -eq 1 ]]; then
         echo "|                                                                           |"
         echo "|~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|"
@@ -416,7 +479,7 @@ while true ; do
     room=1
     tHP=10
     HP=$tHP
-    ATK=50
+    ATK=5
     dia=0
     enemy=1
     enemydown=0
@@ -430,10 +493,10 @@ while true ; do
     knightHP=20
     wentarm=0
     rngloot=$((RANDOM%2))
+    bossHP=40
 
     updateenemy
     renderHUD
-
     typewrite "${B}Welcome to Dungeons of Bash."
     typewrite "type ${G}'help'${B} for Available commands${RE}"
 
