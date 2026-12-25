@@ -18,44 +18,57 @@ evaluate() {
         map)
             echo "${YB} The Dungeon's Layout:${C}
 
-         ______________________ 
-        /                      \ 
-        |                      |
-        |   ${B}[ Main hallway ]${C}   |_________________"
+
+                     ______________________ 
+                    /                      \ 
+                    |                      |
+                    |    ${P}[ Exit Room ]${C}     |"
+            if [[ $room -eq 5 ]]; then
+
+                echo "                    |   --You are here--   |"
+            else
+                echo "                    |                      |"
+            fi
+            echo "                    \______________________/ 
+                                |
+ ${R}______________${C}      ___________|__________ 
+${R}/              \ ${C}    /                      \ 
+${R}|              |${C}    |                      |
+${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |_________________"
             if [[ $room -eq 4 ]]; then
 
-                echo "        |   --You are here--   |                 |"
+                echo "${R}|              |${C}    |   --You are here--   |                 |"
             else
-                echo "        |                      |                 |"
+                echo "${R}|              |${C}    |                      |                 |"
             fi
-            echo "        \______________________/                 |
-                  |                              |
-         _________|_______               ________|________
-        /                 \             /                 \ 
-        |                 |             |                 |
-        |   ${RB}[ Armoury ]${C}   |             |   ${YB}[ Treasury ]${C}  |"
+            echo "${R}\______________/${C}     \______________________/                 |
+                              |                              |
+                     _________|_______               ________|________
+                    /                 \             /                 \ 
+                    |                 |             |                 |
+                    |   ${RB}[ Armoury ]${C}   |             |   ${YB}[ Treasury ]${C}  |"
             if [[ $room -eq 2 ]]; then
-                echo "        | --you are here--|             |                 |"
+                echo "                    | --you are here--|             |                 |"
             elif  [[ $room -eq 3 ]]; then
-                echo "        |                 |             | --you are here--|"
+                echo "                    |                 |             | --you are here--|"
             else
-                echo "        |                 |             |                 |"
+                echo "                    |                 |             |                 |"
             fi
-            echo "        |                 |             |                 |
-        \_________________/             \_________________/
-                 |                               |
-         ________|_______                        |
-        /                \                       |
-        |                |                       |
-        |  ${G}[ Entrance ]${C}  |_______________________|"
+            echo "                    |                 |             |                 |
+                    \_________________/             \_________________/
+                            |                                |
+                    ________|_______                         |
+                    /                \                       |
+                    |                |                       |
+                    |  ${G}[ Entrance ]${C}  |_______________________|"
             if [[ $room -eq 1 ]]; then
 
-            echo "        |--You are here--|"
+            echo "                    |--You are here--|"
             else
-            echo "        |                |"
+            echo "                    |                |"
             fi
-            echo "        |                |"
-            echo "        \________________/"
+            echo "                    |                |"
+            echo "                    \________________/"
             echo
 
             typewrite "${YB}Press [Enter] to continue.${RE}" "0.001"
@@ -81,6 +94,22 @@ evaluate() {
                     5) room=4; typewrite "${R}Bro whyd you come back" ;;
                 esac
                 enemyfight=0; dia=0; manageroom 1
+            fi ;;
+        inv*)
+            pot=0
+            if [[ inv["pot"] -eq 1 ]]; then
+                pot=$((pot+1))
+            fi
+            if [[ inv["pot2"] -eq 1 ]]; then
+                pot=$((pot+1))
+            fi
+            if [[ $pot -gt 0 ]]; then
+                echo "${G}- Health Potion ${GL}x$pot"
+                typewrite "${YB}Press [Enter] to continue.${RE}" "0.001"
+                read -e nothing
+            else
+                typewrite "${R}You dont have any items stored."
+                sleep 0.5
             fi ;;
         use*)
             read -r use item <<< "$1"
