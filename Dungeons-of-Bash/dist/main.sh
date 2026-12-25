@@ -32,7 +32,7 @@ evaluate() {
             echo "                    \______________________/ 
                                 |
  ${R}______________${C}      ___________|__________ 
-${R}/              \ ${C}    /                      \ 
+${R}/              \ ${C}   /                      \ 
 ${R}|              |${C}    |                      |
 ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |_________________"
             if [[ $room -eq 4 ]]; then
@@ -41,7 +41,7 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
             else
                 echo "${R}|              |${C}    |                      |                 |"
             fi
-            echo "${R}\______________/${C}     \______________________/                 |
+            echo "${R}\______________/${C}    \______________________/                 |
                               |                              |
                      _________|_______               ________|________
                     /                 \             /                 \ 
@@ -57,7 +57,7 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
             echo "                    |                 |             |                 |
                     \_________________/             \_________________/
                             |                                |
-                    ________|_______                         |
+                     _______|________                        |
                     /                \                       |
                     |                |                       |
                     |  ${G}[ Entrance ]${C}  |_______________________|"
@@ -91,7 +91,11 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                     2) room=1;;
                     3) room=1;;
                     4) room=$lastroom;;
-                    5) room=4; typewrite "${R}Bro whyd you come back" ;;
+                    5) 
+                        room=4 
+                        if [[ $enemybeaten -eq 5 ]]; then
+                            typewrite "${R}Bro whyd you come back" 
+                        fi ;;
                 esac
                 enemyfight=0; dia=0; manageroom 1
             fi ;;
@@ -105,6 +109,9 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
             fi
             if [[ $pot -gt 0 ]]; then
                 echo "${G}- Health Potion ${GL}x$pot"
+                if [[ $key -eq 1 ]]; then
+                    echo "${YB}Key x1"
+                fi
                 typewrite "${YB}Press [Enter] to continue.${RE}" "0.001"
                 read -e nothing
             else
@@ -292,12 +299,59 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                                 typewrite "${YB}Press [Enter] to continue.${RE}" "0.001"
                                 read -e nothing
                             fi
+                        elif [[ $room -eq 4 ]]; then
+                            if [[ $alropened -eq 0 ]]; then
+                                if [[ key -eq 1 ]]; then
+                                    typewrite "In front of you stands a large door with a keyhole. Insert the key? (y/n)"
+                                    read -e -n 1 open
+                                    if [[ "$open" = "y" ]]; then
+                                    validdir=0
+                                        typewrite "${R}The large doors slide open, and inside you find an ancient wall and there lies, engraved into the stone, a riddle:"
+                                        typewrite "${YB}I hold mountains with no stone, rivers with no water, and cities with no people. 
+Fold me wrong, and a kingdom disappears. What am I?"
+                                        read -p "> " ans
+                                        case $ans in
+                                            *map*)
+                                                key=0
+                                                typewrite "${R}..." "0.2"
+                                                typewrite "${G}That is correct!${GL} The wall makes way to an old chest."
+                                                typewrite "${GL}Inside it you find a ${P}Mythic Axe!${GL} Attack Damage has been increased from $ATK ---> 20!"
+                                                ATK=20 
+                                                alropened=1
+                                                validdir=1234
+                                                typewrite "${YB}Press [Enter] to continue.${RE}" "0.001"
+                                                read -e nothing ;;
+                                            *)
+                                                typewrite "${R}Wrong answer."
+                                                validdir=1234
+                                                sleep 0.5 ;;
+                                        esac
+                                    else
+                                        typewrite "${Y}Returning..."
+                                        room=4
+                                        if [[ $enemybeaten -eq 4 ]]; then
+                                            manageroom 1
+                                        else
+                                            manageroom
+                                        fi
+                                        validdir=1234
+                                        sleep 0.5
+                                    fi
+                                else
+                                    typewrite "${R}???" "0.2"
+                                    typewrite "You are not ready yet. You lack a key."
+                                    sleep 0.5
+                                fi
+                            else
+                                typewrite "You already went there."
+                                sleep 0.5
+                            fi
                         fi
                     else
                         typewrite "${R}There is no path in that direction.${RE}"
                         sleep 0.5
                     fi ;;
-            esac
+            esac 
             ;;
         help)
             echo "${B} Available Commands:
@@ -362,7 +416,7 @@ roomdialogue() {
             1) typewrite "${G}The Armoury [ North ] and Treasury [ East ] are unlocked." ; enemybeaten=1 ; validdir=12 ;;
             2) typewrite "${G}The main hallway [ North ] is unlocked." ; enemybeaten=2 ; wentarm=1;  validdir=14 ;;
             3) typewrite "${G}The main hallway [ North ] is unlocked. There are loot chests [ East ] and [ West ]." ; enemybeaten=3 ; validdir=1234 ;;
-            4) typewrite "${G}The Exit room [ North ] is unlocked." ; enemybeaten=4 ; validdir=142 ;;
+            4) typewrite "${G}The Exit room [ North ] is unlocked." ; enemybeaten=4 ; validdir=1234 ;;
             5) typewrite "${YB}The Exit doors have been unlocked. So far, traveller, you may rest now. Go north, and you have escaped." ; enemybeaten=5 ; validdir=14 ;;
         esac
         enemyfight=0
@@ -427,13 +481,13 @@ manageroom() {
                 fi ;;
             4)
                 if [[ $enemybeaten -eq 2 || $enemybeaten -eq 3 ]]; then
-                    typewrite "${B}You have reached the main hallway. The atmosphere is eerie. To the north the exit is faintly visible. To the ${C}South${B} there is the Armoury and ${C}east${B} is the treasury.  In front of you stands a ${RB}Knight [20 HP]${RE}"   
+                    typewrite "${B}You have reached the main hallway. The atmosphere is eerie. To the north the exit is faintly visible. To the ${C}South${B} there is the Armoury and ${C}east${B} is the treasury. ${R}[ West ] ???${C}.  In front of you stands a ${RB}Knight [20 HP]${RE}"   
                     enemyHP=$knightHP
                     enemy=4
-                    validdir=42
+                    validdir=423
                 else
-                    typewrite "${B}You have reached the main hallway. The atmosphere is eerie. To the north the exit is faintly visible. To the ${C}South${B} there is the Armoury and ${C}east${B} is the treasury."
-                    validdir=142
+                    typewrite "${B}You have reached the main hallway. The atmosphere is eerie. To the north the exit is faintly visible. To the ${C}South${B} there is the Armoury and ${C}east${B} is the treasury. ${R}[ West ] ???${C}"
+                    validdir=1234
                 fi ;;
             5)
                 if [[ $enemybeaten -eq 4 ]]; then
@@ -441,6 +495,12 @@ manageroom() {
                     enemyHP=$bossHP
                     enemy=5
                     validdir=4
+                    sleep 0.5
+                    if [[ $key -eq 0 ]]; then
+                        typewrite "${Y}You see something shining on the ground beneath..."
+                        typewrite "${Y}You found a ${YB}Key!${Y} Maybe it opens a room?"
+                        key=1
+                    fi
                 else
                     typewrite "${B}You have reached the Exit room. Go north, and you have escaped."
                     validdir=14
@@ -523,6 +583,7 @@ while true ; do
     wentarm=0
     rngloot=$((RANDOM%2))
     bossHP=40
+    key=0
 
     updateenemy
     renderHUD

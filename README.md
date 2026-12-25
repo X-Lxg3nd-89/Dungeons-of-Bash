@@ -28,6 +28,8 @@ A Classic Dungeon crawler game with rooms and enemies to fight with commands!
 Play it here!: https://dungeons-of-bash.vercel.app/
 Hosted with BrowserPod on Vercel.
 
+(If it doesn't load, try reloading the tab 2 times)
+
 ## What i learned
 
 This was a very fun project and i plan on expanding this more. I could only get so much done in ~10 hours. I enjoyed making this and learned a lot about using fuctions and better code structure. I would love to add more features like an inventory, custom potions, Armour for more HP, etc. 
