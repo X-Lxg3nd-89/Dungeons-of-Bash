@@ -153,6 +153,20 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                 if [[ $enemyHP -lt 1 ]]; then
                     typewrite "${G}You defeated the $enemytype ${RE}" 
                     enemydown=1  
+                    coinprev=$coin
+                    case $enemy in
+                        1) coin=$((coin+RANDOM%10+1));;
+                        2) coin=$((coin+RANDOM%10+1));;
+                        3) coin=$((coin+RANDOM%15+1));;
+                        4) coin=$((coin+RANDOM%20+1));;
+                        5) coin=$((coin+RANDOM%50+1));;
+                    esac
+                    earnedcoin=$((coin-coinprev))
+                    if [[ $earnedcoin -eq 1 ]]; then
+                        typewrite "${GL}You earned${YB} 1 coin..."
+                    else
+                        typewrite "${GL}You earned${YB} $((coin-coinprev)) coins!"
+                    fi
                     if [[ $enemy -eq 5 ]]; then
                         typewrite "${GL}You have finally escaped the ${YB}dungeons... of \$BASH.${GL} Thank you so much for playing this game."
                     elif [[ $enemy -eq 2 ]]; then
@@ -218,7 +232,49 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
             sleep 0.5 
             ATK=50
             tHP=100
+            coin=999
             HP=$tHP;;
+        shop)
+            echo "${GL}Available Items:
+
+    ${GL}1- ${RE}Common ${GL}shovel ${RB}[5 ATK] ${YB}(5 coins)
+    ${GL}2- ${G}Uncommon ${GL}iron sword ${RB}[7 ATK] ${YB}(10 coins)
+    ${GL}3- ${B}Rare Basalt sword ${RB}[8 ATK] ${YB}(15 coins)
+    ${GL}4- ${B}Rare Copper Spear ${RB}[9 ATK] ${YB}(18 coins)
+    ${GL}5- ${P}Mythic Arc Blaster Hammer ${RB}[25 ATK] ${YB}(30 coins)
+
+    To buy, type 'buy x', where x is the item number in the shop.
+    Buy anything?"
+            echo
+            read -p "> " buy
+            read name buying <<< $buy
+            if [[ "$name" != "buy" ]]; then
+                continue
+            else
+                case $buying in
+                    1) purchase=5 ;;
+                    2) purchase=10 ;;
+                    3) purchase=15 ;;
+                    4) purchase=18 ;;
+                    5) purchase=30 ;;
+                esac
+                if [[ $coin -gt $purchase || $coin -eq $purchase ]]; then
+                    case $buying in
+                        1) typewrite "${GL}You bought a ${RE}Common ${GL}shovel! Attack damage goes from $ATK ---> 5" ; weapon="${RE}Shovel" ; ATK=5 ;;
+                        2) typewrite "${GL}You bought an ${G}Uncommon ${GL}iron sword! Attack damage goes from $ATK ---> 7" ; weapon="${G}Iron Sword" ; ATK=7 ;;
+                        3) typewrite "${GL}You bought a ${B}Rare Basalt sword!${GL} Attack damage goes from $ATK ---> 8" ; weapon="${B}Basalt Sword" ; ATK=8 ;;
+                        4) typewrite "${GL}You bought a ${B}Rare Copper Spear!${GL} Attack damage goes from $ATK ---> 9" ; weapon="${B}Copper Sword" ; ATK=9 ;;
+                        5) typewrite "${GL}You bought a ${P}Mythic Arc Blaster Hammer!${GL} Attack damage goes from $ATK ---> 25" ; weapon="${P}Arc Blaster Hammer" ; ATK=25 ;;
+                    esac
+                    coin=$((coin-purchase))
+                    weapon="${RE}Shovel"
+                    typewrite "${YB}Press [Enter] to continue.${RE}" "0.001"
+                    read -e nothing
+                else
+                    typewrite "${R}Insufficient Funds."
+                    sleep 0.5
+                fi
+            fi ;;
         go*)
             read -r one two <<< "$1"
             case $two in
@@ -317,6 +373,7 @@ Fold me wrong, and a kingdom disappears. What am I?"
                                                 typewrite "${G}That is correct!${GL} The wall makes way to an old chest."
                                                 typewrite "${GL}Inside it you find a ${P}Mythic Axe!${GL} Attack Damage has been increased from $ATK ---> 20!"
                                                 ATK=20 
+                                                weapon="Mythic Axe"
                                                 alropened=1
                                                 validdir=1234
                                                 typewrite "${YB}Press [Enter] to continue.${RE}" "0.001"
@@ -360,9 +417,10 @@ Fold me wrong, and a kingdom disappears. What am I?"
     map - Display the full map and where you are
     open chest - Open a chest (duh)
     use potion - Use a potion (if you have it.)
+    shop - Open the shop and buy stuff with coins.
     look- Tells the description of where you are and the rooms you can go to.
     flee - retreat from a fight and go back to the previous room."
-        typewrite typewrite "${YB}Press [Enter] to continue.${RE}" "0.001" ; read -e nothing ;;
+        typewrite "${YB}Press [Enter] to continue.${RE}" "0.001" ; read -e nothing ;;
         *)
             echo "${R}Invalid Command"
             sleep 0.5
@@ -372,10 +430,10 @@ Fold me wrong, and a kingdom disappears. What am I?"
 rollarmor() {
     rngarmor=$((RANDOM%4+1))
     case $rngarmor in
-        1) typewrite "${GL}You found an ${G}old leather armor! ${GL}max HP increased by 1." ; tHP=$((tHP+1)) ;;
-        2) typewrite "${GL}You found a ${B}rusted chainmail armor! ${GL}max HP increased by 2." ; tHP=$((tHP+2)) ;;
-        3) typewrite "${GL}You found an ${YB}iron armor! ${GL}max HP increased by 3." ; tHP=$((tHP+3)) ;;
-        4) typewrite "${P}You found a medieval knight armor! max HP increased by 4." ; tHP=$((tHP+4)) ;;
+        1) typewrite "${GL}You found an ${G}old leather armor! ${GL}max HP increased by 1." ; armourequip="${G}old leather armor${C}" ; tHP=$((tHP+1)) ;;
+        2) typewrite "${GL}You found a ${B}rusted chainmail armor! ${GL}max HP increased by 2." ; armourequip="${B}rusted chainmail armor${C}" ; tHP=$((tHP+2)) ;;
+        3) typewrite "${GL}You found an ${YB}iron armor! ${GL}max HP increased by 3." ; armourequip="${YB}iron armor${C}" ; tHP=$((tHP+3)) ;;
+        4) typewrite "${P}You found a medieval knight armor! max HP increased by 4." ; armourequip="${P}medieval knight armor${C}" ; tHP=$((tHP+4)) ;;
     esac
 }
 
@@ -392,12 +450,13 @@ rollhelm() {
 roll() {
     rng=$((RANDOM%5 + 1))
     case $rng in
-        1) typewrite "${GL}You found a ${RE}common${GL} sword! Attack damage has been increased from 5 --> 6." ; ATK=$((ATK+1)) ;;
-        2) typewrite "${GL}You found an ${G}Uncommon${GL} sword! Attack damage has been increased from 5 --> 7." ; ATK=$((ATK+2)) ;;
-        3) typewrite "${GL}You found a ${B}Rare${GL} sword! Attack damage has been increased from 5 --> 8." ; ATK=$((ATK+3)) ;;
-        4) typewrite "${GL}You found a ${YB}Legendary${GL} sword! Attack damage has been increased from 5 --> 9." ; ATK=$((ATK+4)) ;;
-        5) typewrite "${P}You found a Mythic sword! Attack damage has been increased from 5 --> 10." ; ATK=$((ATK+5)) ;;
+        1) typewrite "${GL}You found a ${RE}common${GL} slate sword! Attack damage has been increased from 5 --> 6." ; weapon="${RE}slate sword${C}" ; ATK=$((ATK+1)) ;;
+        2) typewrite "${GL}You found an ${G}Uncommon${GL} Copper sword! Attack damage has been increased from 5 --> 7." ; weapon="${G}Copper sword${C}" ; ATK=$((ATK+2)) ;;
+        3) typewrite "${GL}You found a ${B}Rare${GL} Iron sword! Attack damage has been increased from 5 --> 8." ; weapon="${B}Iron sword${C}" ; ATK=$((ATK+3)) ;;
+        4) typewrite "${GL}You found a ${YB}Legendary${GL} Obsidian sword! Attack damage has been increased from 5 --> 9." ; weapon="${YB}Obsidian sword${C}" ; ATK=$((ATK+4)) ;;
+        5) typewrite "${P}You found a Mythic Crystal sword! Attack damage has been increased from 5 --> 10." ; weapon="${P}Crystal sword${C}" ; ATK=$((ATK+5)) ;;
     esac 
+
 }
 
 typewrite() {
@@ -536,14 +595,21 @@ renderHUD() {
     renderbar
     tput cup 0 0
     printf '\033[H'
-    echo "${C}|===========================================================================|"
+    echo "${C}<___________________________________________________________________________>"
+    echo "|                                                                           |"
     echo "|${G}~~HP: $bar${C}| [$HP/$tHP]"
     if [[ enemyfight -eq 1 ]]; then
+        echo "|___________________________________________________________________________|"
         echo "|                                                                           |"
-        echo "|~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|"
         echo "|${RB}~~Enemy HP: $enemybar${C}| [$enemyHP]"
+        echo "|___________________________________________________________________________| "
+        echo "|                                                                           | ${RB}[ATK = $ATK]${C}"
+        echo "   ${RB}Primary: $weapon   |   ${RB}Armour: $armourequip   |   ${YB}Coins: $coin ${C}"
         echo " \_________________________________________________________________________/${RE}"
     else
+        echo "|___________________________________________________________________________| "
+        echo "|                                                                           | ${RB}[ATK = $ATK]${C}"
+        echo "   ${RB}Primary: $weapon ${C}  |   ${RB}Armour: $armourequip ${C}  |   ${YB}Coins: $coin ${C}"
         echo " \_________________________________________________________________________/${RE}"
     fi
     echo
@@ -584,6 +650,9 @@ while true ; do
     rngloot=$((RANDOM%2))
     bossHP=40
     key=0
+    coin=0
+    weapon="${RE}wooden sword"
+    armourequip="${RE}none"
 
     updateenemy
     renderHUD

@@ -15,10 +15,13 @@ A Classic Dungeon crawler game with rooms and enemies to fight with commands!
     - `flee` : Go back to the previous room even in between a fight. The enemy`s health will be saved.
     - `use potion` : Use a health potion if the player has found one.
     - `open chest` : Open a loot chest
+    - `inv` : Display the inventory
     - `go north` : or any direction like east, to traverse the map.
+    - `shop` : Open the shop and buy weapons with coins you collect by defeating enemies.
     - `look` : explain where you are and the ways in which you can go.
     - `map` : Display the whole map and tells you where you are.
     - `help` : List out the available commands.
+
 - In the armoury, after defeating the Goblin, You will get a sword and body armor with a random rarity. Higher rarity means more attack damage / Max Health.
 - In the treasury, You will find two chests. In one of those you have a chance to get a helmet with random rarity
 - If you defeat the Dungeon Boss, You can escape from the dungeon. 
@@ -38,4 +41,4 @@ This was a very fun project and i plan on expanding this more. I could only get 
 
 This project has gone through several updates and with each one i add more stuff. the one i shipped may be an older code, but the DEMO URL stays fully updated to latest version. So the project will have more features than whats listed in the ship info. So kindly ignore the parts which arent listed. 
 
-If you are finding this hard to beat or impossible, you can use the command `hack` to enable **God mode**.
+(If you are finding this hard to beat or impossible, you can use the command `hack` to enable **God mode**.)
