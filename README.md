@@ -6,10 +6,10 @@ A Classic Dungeon crawler game with rooms and enemies to fight with commands!
 
 # Features
 
-- Currently there are 5 rooms and 5 enemies
+- Currently there are 6 rooms and 6 enemies
 - A Custom HUD for player and enemy health!
 - Five rooms- Entrance, Armoury Treasury, Main hallway, and The Exit Room
-- Five enemies - Rat [5 HP], Goblin [10 HP], Skeleton [15 HP], Knight [20 HP], and Dungeon Boss [40 HP]
+- Five enemies - Rat [5 HP], Goblin [10 HP], Skeleton [15 HP], Knight [20 HP], Ghoul [25 HP] and Dungeon Boss [40 HP]
 - The player can send commands to progress the game.
     - `attack` : Fight the enemy. Both the enemy and the player will take damage.
     - `flee` : Go back to the previous room even in between a fight. The enemy`s health will be saved.
@@ -31,11 +31,11 @@ A Classic Dungeon crawler game with rooms and enemies to fight with commands!
 Play it here!: https://dungeons-of-bash.vercel.app/
 Hosted with BrowserPod on Vercel.
 
-(If it doesn't load, try reloading the tab 2 times)
+(If it doesn't load, try reloading the tab)
 
 ## What i learned
 
-This was a very fun project and i plan on expanding this more. I could only get so much done in ~10 hours. I enjoyed making this and learned a lot about using fuctions and better code structure. I would love to add more features like an inventory, custom potions, Armour for more HP, etc. 
+This was a very fun project and i plan on expanding this more. I enjoyed making this and learned a lot about using fuctions and better code structure and overall how to use $Bash. I would love to add more features like more custom potions, A second Layer for the dungeons (a 2nd chapter if you will), more player functions etc. 
 
 ## Reviewer`s Note
 

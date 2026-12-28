@@ -23,6 +23,18 @@ evaluate() {
                     /                      \ 
                     |                      |
                     |    ${P}[ Exit Room ]${C}     |"
+            if [[ $room -eq 6 ]]; then
+
+                echo "                    |   --You are here--   |"
+            else
+                echo "                    |                      |"
+            fi
+            echo "                    \______________________/ 
+                                |
+                     ___________|__________ 
+                    /                      \ 
+                    |                      |
+                    |    [ Infirmary ]     |"
             if [[ $room -eq 5 ]]; then
 
                 echo "                    |   --You are here--   |"
@@ -91,9 +103,10 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                     2) room=1;;
                     3) room=1;;
                     4) room=$lastroom;;
-                    5) 
-                        room=4 
-                        if [[ $enemybeaten -eq 5 ]]; then
+                    5) room=4 ;;
+                    6) 
+                        room=5
+                        if [[ $enemybeaten -eq 6 ]]; then
                             typewrite "${R}Bro whyd you come back" 
                         fi ;;
                 esac
@@ -107,11 +120,16 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
             if [[ inv["pot2"] -eq 1 ]]; then
                 pot=$((pot+1))
             fi
+            if [[ inv["pot3"] -eq 1 ]]; then
+                pot=$((pot+1))
+            fi
             if [[ $pot -gt 0 ]]; then
                 echo "${G}- Health Potion ${GL}x$pot"
-                if [[ $key -eq 1 ]]; then
-                    echo "${YB}Key x1"
-                fi
+            fi
+            if [[ $key -eq 1 ]]; then
+                echo "${YB}Key x1"
+            fi
+            if [[ $pot -gt 0 || $key -eq 1 ]]; then
                 typewrite "${YB}Press [Enter] to continue.${RE}" "0.001"
                 read -e nothing
             else
@@ -130,6 +148,10 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                         typewrite "${GL}Drank a health potion.${G} Health has been restored!"
                         HP=$tHP
                         unset inv["pot2"]
+                    elif [[ inv["pot3"] -eq 1 ]]; then
+                        typewrite "${GL}Drank a health potion.${G} Health has been restored!"
+                        HP=$tHP
+                        unset inv["pot3"]
                     else
                         typewrite "${R}You don't have a potion stored."
                     fi
@@ -137,8 +159,9 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
             sleep 0.5 ;;
         attack)
             if [[ enemyfight -eq 1 ]]; then
-                rngATK=$((RANDOM%ATK + 1))
+                rngATK=$((RANDOM%ATK + 1 + nextatk))
                 enemyHP=$((enemyHP-rngATK))
+                nextatk=0
                 if [[ $room -eq 2 ]]; then
                     goblinHP=$enemyHP
                 elif [[ $room -eq 3 ]]; then
@@ -146,8 +169,13 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                 fi
                 if [[ $rngATK == $ATK ]]; then
                     typewrite "${RB}Critical Hit!${G} You dealt $rngATK damage.${RE}" 
+                    crit=$((crit+1))
+                    if [[ $crit -gt 1 ]]; then
+                        nextatk=$((crit-1))
+                    fi
                 else
                     typewrite "${R}You dealt $rngATK damage.${RE}" 
+                    crit=0
                 fi
                 sleep 0.4
                 if [[ $enemyHP -lt 1 ]]; then
@@ -159,7 +187,8 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                         2) coin=$((coin+RANDOM%10+1));;
                         3) coin=$((coin+RANDOM%15+1));;
                         4) coin=$((coin+RANDOM%20+1));;
-                        5) coin=$((coin+RANDOM%50+1));;
+                        5) coin=$((coin+RANDOM%30+1));;
+                        6) coin=$((coin+RANDOM%50+1));;
                     esac
                     earnedcoin=$((coin-coinprev))
                     if [[ $earnedcoin -eq 1 ]]; then
@@ -167,11 +196,14 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                     else
                         typewrite "${GL}You earned${YB} $((coin-coinprev)) coins!"
                     fi
-                    if [[ $enemy -eq 5 ]]; then
+                    if [[ $enemy -eq 6 ]]; then
                         typewrite "${GL}You have finally escaped the ${YB}dungeons... of \$BASH.${GL} Thank you so much for playing this game."
                     elif [[ $enemy -eq 2 ]]; then
                         roll
                         rollarmor
+                    elif [[ $enemy -eq 5 ]]; then
+                        typewrite "${G}The Ghoul dropped a health potion! It has been added to your inventory."
+                        inv["pot3"]=1
                     fi
                 else 
                     rngDMG=$((RANDOM%enemyATK + 1))
@@ -282,19 +314,19 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                     if [[ "$validdir" == *1* ]]; then 
                         typewrite "Going north" 
                         lastroom=$room
-                        if [[ $room -eq 1 ]]; then
-                            room=2
-                        elif [[ $room -eq 2 || $room -eq 3 ]]; then
-                            room=4
-                        elif [[ $room -eq 4  ]]; then
-                            room=5
-                        elif [[ $room -eq 5 ]]; then
-                            echo
-                            typewrite "${G}YOU HAVE ESCAPED." "0.2"
-                            echo
-                            sleep 0.5
-                            exit 0
-                        fi
+                        case $room in 
+                            1) room=2 ;;
+                            2) room=4 ;;
+                            3) room=4 ;;
+                            4) room=5 ;;
+                            5) room=6 ;;
+                            6)
+                                echo
+                                typewrite "${G}YOU HAVE ESCAPED." "0.2"
+                                echo
+                                sleep 0.5
+                                exit 0 ;;
+                        esac
                         dia=0
                         manageroom
                     else
@@ -337,8 +369,12 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                         elif [[ $room -eq 4 ]]; then
                             room=$lastroom
                         elif [[ $room -eq 5 ]]; then
-                            typewrite "${R}Bro whyd you come back"
                             room=4
+                        elif [[ $room -eq 6 ]]; then
+                            if $enemybeaten -eq 6 ; then
+                                typewrite "${R}Bro whyd you come back"
+                            fi
+                            room=5
                         fi
                         enemyfight=0; dia=0; manageroom 1
                     else
@@ -371,8 +407,8 @@ Fold me wrong, and a kingdom disappears. What am I?"
                                                 key=0
                                                 typewrite "${R}..." "0.2"
                                                 typewrite "${G}That is correct!${GL} The wall makes way to an old chest."
-                                                typewrite "${GL}Inside it you find a ${P}Mythic Axe!${GL} Attack Damage has been increased from $ATK ---> 20!"
-                                                ATK=20 
+                                                typewrite "${GL}Inside it you find a ${P}Mythic Axe!${GL} Attack Damage has been increased from $ATK ---> 30!"
+                                                ATK=30 
                                                 weapon="Mythic Axe"
                                                 alropened=1
                                                 validdir=1234
@@ -416,6 +452,7 @@ Fold me wrong, and a kingdom disappears. What am I?"
     attack - fight the current enemy in front. you deal a random damage from 1 to your max $ATK. The enemy will deal back damage to you.${RE} 
     map - Display the full map and where you are
     open chest - Open a chest (duh)
+    inv - Display the inventory
     use potion - Use a potion (if you have it.)
     shop - Open the shop and buy stuff with coins.
     look- Tells the description of where you are and the rooms you can go to.
@@ -450,11 +487,11 @@ rollhelm() {
 roll() {
     rng=$((RANDOM%5 + 1))
     case $rng in
-        1) typewrite "${GL}You found a ${RE}common${GL} slate sword! Attack damage has been increased from 5 --> 6." ; weapon="${RE}slate sword${C}" ; ATK=$((ATK+1)) ;;
-        2) typewrite "${GL}You found an ${G}Uncommon${GL} Copper sword! Attack damage has been increased from 5 --> 7." ; weapon="${G}Copper sword${C}" ; ATK=$((ATK+2)) ;;
-        3) typewrite "${GL}You found a ${B}Rare${GL} Iron sword! Attack damage has been increased from 5 --> 8." ; weapon="${B}Iron sword${C}" ; ATK=$((ATK+3)) ;;
-        4) typewrite "${GL}You found a ${YB}Legendary${GL} Obsidian sword! Attack damage has been increased from 5 --> 9." ; weapon="${YB}Obsidian sword${C}" ; ATK=$((ATK+4)) ;;
-        5) typewrite "${P}You found a Mythic Crystal sword! Attack damage has been increased from 5 --> 10." ; weapon="${P}Crystal sword${C}" ; ATK=$((ATK+5)) ;;
+        1) typewrite "${GL}You found a ${RE}common${GL} slate sword! Attack damage has been increased from 5 --> 6." ; weapon="${RE}slate sword${C}" ; ATK=6 ;;
+        2) typewrite "${GL}You found an ${G}Uncommon${GL} Copper sword! Attack damage has been increased from 5 --> 7." ; weapon="${G}Copper sword${C}" ; ATK=7 ;;
+        3) typewrite "${GL}You found a ${B}Rare${GL} Iron sword! Attack damage has been increased from 5 --> 8." ; weapon="${B}Iron sword${C}" ; ATK=8 ;;
+        4) typewrite "${GL}You found a ${YB}Legendary${GL} Obsidian sword! Attack damage has been increased from 5 --> 9." ; weapon="${YB}Obsidian sword${C}" ; ATK=9 ;;
+        5) typewrite "${P}You found a Mythic Crystal sword! Attack damage has been increased from 5 --> 10." ; weapon="${P}Crystal sword${C}" ; ATK=10 ;;
     esac 
 
 }
@@ -475,8 +512,9 @@ roomdialogue() {
             1) typewrite "${G}The Armoury [ North ] and Treasury [ East ] are unlocked." ; enemybeaten=1 ; validdir=12 ;;
             2) typewrite "${G}The main hallway [ North ] is unlocked." ; enemybeaten=2 ; wentarm=1;  validdir=14 ;;
             3) typewrite "${G}The main hallway [ North ] is unlocked. There are loot chests [ East ] and [ West ]." ; enemybeaten=3 ; validdir=1234 ;;
-            4) typewrite "${G}The Exit room [ North ] is unlocked." ; enemybeaten=4 ; validdir=1234 ;;
-            5) typewrite "${YB}The Exit doors have been unlocked. So far, traveller, you may rest now. Go north, and you have escaped." ; enemybeaten=5 ; validdir=14 ;;
+            4) typewrite "${G}The Infirmary [ North ] is unlocked." ; enemybeaten=4 ; validdir=1234 ;;
+            5) typewrite "${G}The Exit room [ North ] is unlocked." ; enemybeaten=5 ; validdir=14 ;;
+            6) typewrite "${YB}The Exit doors have been unlocked. So far, traveller, you may rest now. Go north, and you have escaped." ; enemybeaten=6 ; validdir=14 ;;
         esac
         enemyfight=0
         typewrite "${YB}Press [Enter] to continue.${RE}" "0.001"
@@ -490,9 +528,10 @@ updateenemy() {
         2) enemyATK=4 ; enemytHP=10 ; enemytype="Goblin";;
         3) enemyATK=6 ; enemytHP=15 ; enemytype="Skeleton";;
         4) enemyATK=8 ; enemytHP=20 ; enemytype="Knight";;
-        5) enemyATK=10 ; enemytHP=40 ; enemytype="Dungeon Boss";;
+        5) enemyATK=9 ; enemytHP=25 ; enemytype="Ghoul" ;;
+        6) enemyATK=10 ; enemytHP=40 ; enemytype="Dungeon Boss";;
     esac
-    if (( $enemy != 2 && $enemy != 3 && $enemy != 4)); then
+    if [[ $enemy -eq 1 ]]; then
         enemyHP=$enemytHP
     fi
 }
@@ -540,22 +579,35 @@ manageroom() {
                 fi ;;
             4)
                 if [[ $enemybeaten -eq 2 || $enemybeaten -eq 3 ]]; then
-                    typewrite "${B}You have reached the main hallway. The atmosphere is eerie. To the north the exit is faintly visible. To the ${C}South${B} there is the Armoury and ${C}east${B} is the treasury. ${R}[ West ] ???${C}.  In front of you stands a ${RB}Knight [20 HP]${RE}"   
+                    typewrite "${B}You have reached the main hallway. The atmosphere is eerie. To the north the infirmary can be seen. To the ${C}South${B} there is the Armoury and ${C}east${B} is the treasury. ${R}[ West ] ???${C}.  In front of you stands a ${RB}Knight [20 HP]${RE}"   
+                    if [[ $enemybeaten -eq 2 ]]; then
+                        typewrite "${Y}(Maybe you should come back after going to the treasury)"
+                    fi
                     enemyHP=$knightHP
                     enemy=4
                     validdir=423
                 else
-                    typewrite "${B}You have reached the main hallway. The atmosphere is eerie. To the north the exit is faintly visible. To the ${C}South${B} there is the Armoury and ${C}east${B} is the treasury. ${R}[ West ] ???${C}"
+                    typewrite "${B}You have reached the main hallway. The atmosphere is eerie. To the north the infirmary can be seen. To the ${C}South${B} there is the Armoury and ${C}east${B} is the treasury. ${R}[ West ] ???${C}"
                     validdir=1234
                 fi ;;
             5)
                 if [[ $enemybeaten -eq 4 ]]; then
-                    typewrite "${B}You have reached the Exit room. The Giant metal doors stand there, behind the ${RB}Dungeon boss [40 HP]${B}. Defeat it to find your way to victory."
-                    enemyHP=$bossHP
+                    typewrite "${B}You have reached the Infirmary. The torches are flickering... To the ${C}North${B} the exit is faintly visible. To the ${C}South${B} there is the Main Hallway. In your path stands an ominous ${RB}Ghoul [25 HP]${B}"
+                    enemyHP=$ghoulHP
                     enemy=5
                     validdir=4
+                else
+                    typewrite "${B}You have reached the Infirmary. North is the exit room, South is the Main Hallway"
+                    validdir=14
+                fi ;;       
+            6)
+                if [[ $enemybeaten -eq 5 ]]; then
+                    typewrite "${B}You have reached the Exit room. The Giant metal doors stand there, behind the ${RB}Dungeon boss [40 HP]${B}. Defeat it to find your way to victory."
+                    enemyHP=$bossHP
+                    enemy=6
+                    validdir=4
                     sleep 0.5
-                    if [[ $key -eq 0 ]]; then
+                    if [[ $alropened -eq 0 ]]; then
                         typewrite "${Y}You see something shining on the ground beneath..."
                         typewrite "${Y}You found a ${YB}Key!${Y} Maybe it opens a room?"
                         key=1
@@ -646,6 +698,7 @@ while true ; do
     goblinHP=10
     skeletonHP=15
     knightHP=20
+    ghoulHP=25
     wentarm=0
     rngloot=$((RANDOM%2))
     bossHP=40
