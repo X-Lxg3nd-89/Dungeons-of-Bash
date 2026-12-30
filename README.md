@@ -6,14 +6,14 @@ A Classic Dungeon crawler game with rooms and enemies to fight with commands!
 
 # Features
 
-- Currently there are 6 rooms and 6 enemies
+- Currently there are 7 rooms and enemies
 - A Custom HUD for player and enemy health!
-- Five rooms- Entrance, Armoury Treasury, Main hallway, and The Exit Room
-- Five enemies - Rat [5 HP], Goblin [10 HP], Skeleton [15 HP], Knight [20 HP], Ghoul [25 HP] and Dungeon Boss [40 HP]
+- Seven rooms- Entrance, Armoury Treasury, Main hallway, and The Exit Room
+- Seven enemies - Rat [5 HP], Goblin [10 HP], Skeleton [15 HP], Knight [20 HP], Ghoul [25 HP] and Dungeon Boss [40 HP] (and chapter 2 level 1 Warden [30 HP])
 - The player can send commands to progress the game.
     - `attack` : Fight the enemy. Both the enemy and the player will take damage.
     - `flee` : Go back to the previous room even in between a fight. The enemy`s health will be saved.
-    - `use potion` : Use a health potion if the player has found one.
+    - `use ___ potion` : Use a health/rage potion if the player has found one.
     - `open chest` : Open a loot chest
     - `inv` : Display the inventory
     - `go north` : or any direction like east, to traverse the map.
@@ -28,10 +28,20 @@ A Classic Dungeon crawler game with rooms and enemies to fight with commands!
 
 ## How to run it
 
-Play it here!: https://dungeons-of-bash.vercel.app/
-Hosted with BrowserPod on Vercel.
+Play it here!:  https://dungeons-of-bash.vercel.app/  and type in `./main.sh`
 
-(If it doesn't load, try reloading the tab)
+Hosted with BrowserPod on Vercel. (If it doesn't load, try reloading the tab)
+
+OR, run it locally:
+
+```
+git clone https://github.com/X-Lxg3nd-89/Dungeons-of-Bash.git
+cd Dungeons-of-Bash/public
+chmod +x main.sh
+./main.sh
+```
+
+If you want to start from the end of chapter 1 ie, After the Dungeon Boss, run `./main.sh ch2`
 
 ## What i learned
 

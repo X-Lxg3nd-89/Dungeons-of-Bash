@@ -10,78 +10,84 @@ YB=$'\033[1;33m'
 B=$'\033[1;34m' 
 C=$'\033[1;36m'   
 RE=$'\033[0m'  
+red=$'\033[0;41m'
+green=$'\033[0;42m'
 
 declare -A inv
 
 evaluate() {
     case $1 in
         map)
-            echo "${YB} The Dungeon's Layout:${C}
+            if [[ $room -lt 7 ]]; then
+                echo "${YB} The Dungeon's Layout:${C}
 
 
                      ______________________ 
                     /                      \ 
                     |                      |
                     |    ${P}[ Exit Room ]${C}     |"
-            if [[ $room -eq 6 ]]; then
+                if [[ $room -eq 6 ]]; then
 
-                echo "                    |   --You are here--   |"
-            else
-                echo "                    |                      |"
-            fi
-            echo "                    \______________________/ 
+                    echo "                    |   --You are here--   |"
+                else
+                    echo "                    |                      |"
+                fi
+                echo "                    \______________________/ 
                                 |
                      ___________|__________ 
                     /                      \ 
                     |                      |
                     |    [ Infirmary ]     |"
-            if [[ $room -eq 5 ]]; then
+                if [[ $room -eq 5 ]]; then
 
-                echo "                    |   --You are here--   |"
-            else
-                echo "                    |                      |"
-            fi
-            echo "                    \______________________/ 
-                                |
- ${R}______________${C}      ___________|__________ 
+                    echo "                    |   --You are here--   |"
+                else
+                    echo "                    |                      |"
+                fi
+                echo "                    \______________________/ 
+                                    |
+${R} ______________${C}      ___________|__________ 
 ${R}/              \ ${C}   /                      \ 
 ${R}|              |${C}    |                      |
 ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |_________________"
-            if [[ $room -eq 4 ]]; then
+                if [[ $room -eq 4 ]]; then
 
-                echo "${R}|              |${C}    |   --You are here--   |                 |"
-            else
-                echo "${R}|              |${C}    |                      |                 |"
-            fi
-            echo "${R}\______________/${C}    \______________________/                 |
-                              |                              |
+                    echo "${R}|              |${C}    |   --You are here--   |                 |"
+                else
+                    echo "${R}|              |${C}    |                      |                 |"
+                fi
+                echo "${R}\______________/${C}    \______________________/                 |
+                            |                              |
                      _________|_______               ________|________
                     /                 \             /                 \ 
                     |                 |             |                 |
                     |   ${RB}[ Armoury ]${C}   |             |   ${YB}[ Treasury ]${C}  |"
-            if [[ $room -eq 2 ]]; then
-                echo "                    | --you are here--|             |                 |"
-            elif  [[ $room -eq 3 ]]; then
-                echo "                    |                 |             | --you are here--|"
-            else
-                echo "                    |                 |             |                 |"
-            fi
-            echo "                    |                 |             |                 |
+                if [[ $room -eq 2 ]]; then
+                    echo "                    | --you are here--|             |                 |"
+                elif  [[ $room -eq 3 ]]; then
+                    echo "                    |                 |             | --you are here--|"
+                else
+                    echo "                    |                 |             |                 |"
+                fi
+                echo "                    |                 |             |                 |
                     \_________________/             \_________________/
                             |                                |
                      _______|________                        |
                     /                \                       |
                     |                |                       |
                     |  ${G}[ Entrance ]${C}  |_______________________|"
-            if [[ $room -eq 1 ]]; then
+                if [[ $room -eq 1 ]]; then
 
-            echo "                    |--You are here--|"
+                echo "                    |--You are here--|"
+                else
+                echo "                    |                |"
+                fi
+                echo "                    |                |"
+                echo "                    \________________/"
+                echo
             else
-            echo "                    |                |"
+                typewrite "${R} The map does not seem to look right..." 
             fi
-            echo "                    |                |"
-            echo "                    \________________/"
-            echo
 
             typewrite "${YB}Press [Enter] to continue.${RE}" "0.001"
             read -e nothing 
@@ -114,6 +120,7 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
             fi ;;
         inv*)
             pot=0
+            ragepot=0
             if [[ inv["pot"] -eq 1 ]]; then
                 pot=$((pot+1))
             fi
@@ -123,13 +130,19 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
             if [[ inv["pot3"] -eq 1 ]]; then
                 pot=$((pot+1))
             fi
+            if [[ inv["rage"] -eq 1 ]]; then
+                ragepot=$((ragepot+1))
+            fi
             if [[ $pot -gt 0 ]]; then
                 echo "${G}- Health Potion ${GL}x$pot"
+            fi
+            if [[ $ragepot -gt 0 ]]; then
+                echo "${G}- ${RB}Rage${G} Potion ${GL}x$ragepot"
             fi
             if [[ $key -eq 1 ]]; then
                 echo "${YB}Key x1"
             fi
-            if [[ $pot -gt 0 || $key -eq 1 ]]; then
+            if [[ $pot -gt 0 || $key -eq 1 || $ragepot -gt 0 ]]; then
                 typewrite "${YB}Press [Enter] to continue.${RE}" "0.001"
                 read -e nothing
             else
@@ -139,7 +152,7 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
         use*)
             read -r use item <<< "$1"
             case $item in
-                potion)
+                health*)
                     if [[ inv["pot"] -eq 1 ]]; then
                         typewrite "${GL}Drank a health potion.${G} Health has been restored!"
                         HP=$tHP
@@ -154,7 +167,16 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                         unset inv["pot3"]
                     else
                         typewrite "${R}You don't have a potion stored."
-                    fi
+                    fi ;;
+                rage*)
+                    if [[ inv["rage"] -eq 1 ]]; then
+                        typewrite "${GL}Drank a rage potion.${G} Attack damage has been temporarily increased by ${RB}50%!"
+                        ATK=$((ATK+ATK/2))
+                        unset inv["rage"]
+                        sleep 0.4
+                    else
+                        typewrite "${RB}You don't have a potion stored."
+                    fi ;;
             esac 
             sleep 0.5 ;;
         attack)
@@ -187,8 +209,9 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                         2) coin=$((coin+RANDOM%10+1));;
                         3) coin=$((coin+RANDOM%15+1));;
                         4) coin=$((coin+RANDOM%20+1));;
-                        5) coin=$((coin+RANDOM%30+1));;
+                        5) coin=$((coin+RANDOM%25+1));;
                         6) coin=$((coin+RANDOM%50+1));;
+                        7) coin=$((coin+RANDOM%30+1));;
                     esac
                     earnedcoin=$((coin-coinprev))
                     if [[ $earnedcoin -eq 1 ]]; then
@@ -266,6 +289,10 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
             tHP=100
             coin=999
             HP=$tHP;;
+        skip123)
+            room=6
+            enemybeaten=6
+            roomdialogue ;;
         shop)
             echo "${GL}Available Items:
 
@@ -274,6 +301,7 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
     ${GL}3- ${B}Rare Basalt sword ${RB}[8 ATK] ${YB}(15 coins)
     ${GL}4- ${B}Rare Copper Spear ${RB}[9 ATK] ${YB}(18 coins)
     ${GL}5- ${P}Mythic Arc Blaster Hammer ${RB}[25 ATK] ${YB}(30 coins)
+    ${GL}6- ${P}Mythic ${C}Stormbreaker ${RB}[50 ATK] ${YB}(100 coins)
 
     To buy, type 'buy x', where x is the item number in the shop.
     Buy anything?"
@@ -289,6 +317,7 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                     3) purchase=15 ;;
                     4) purchase=18 ;;
                     5) purchase=30 ;;
+                    6) purchase=50
                 esac
                 if [[ $coin -gt $purchase || $coin -eq $purchase ]]; then
                     case $buying in
@@ -297,6 +326,7 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                         3) typewrite "${GL}You bought a ${B}Rare Basalt sword!${GL} Attack damage goes from $ATK ---> 8" ; weapon="${B}Basalt Sword" ; ATK=8 ;;
                         4) typewrite "${GL}You bought a ${B}Rare Copper Spear!${GL} Attack damage goes from $ATK ---> 9" ; weapon="${B}Copper Sword" ; ATK=9 ;;
                         5) typewrite "${GL}You bought a ${P}Mythic Arc Blaster Hammer!${GL} Attack damage goes from $ATK ---> 25" ; weapon="${P}Arc Blaster Hammer" ; ATK=25 ;;
+                        6) typewrite "${GL}You bought a ${P}Mythic Stormbreaker!${GL} Attack damage goes from $ATK ---> 50" ; weapon="${P}Stormbreaker" ; ATK=50 ;;
                     esac
                     coin=$((coin-purchase))
                     weapon="${RE}Shovel"
@@ -325,7 +355,10 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                                 typewrite "${G}YOU HAVE ESCAPED." "0.2"
                                 echo
                                 sleep 0.5
-                                exit 0 ;;
+                                typewrite "${R}..." "0.2"
+                                typewrite "Or did you?" "0.1"
+                                room=7
+                                manageroom ;;
                         esac
                         dia=0
                         manageroom
@@ -453,7 +486,7 @@ Fold me wrong, and a kingdom disappears. What am I?"
     map - Display the full map and where you are
     open chest - Open a chest (duh)
     inv - Display the inventory
-    use potion - Use a potion (if you have it.)
+    use health potion / rage potion - Use a healing / attack increasing potion (if you have it.)
     shop - Open the shop and buy stuff with coins.
     look- Tells the description of where you are and the rooms you can go to.
     flee - retreat from a fight and go back to the previous room."
@@ -515,6 +548,7 @@ roomdialogue() {
             4) typewrite "${G}The Infirmary [ North ] is unlocked." ; enemybeaten=4 ; validdir=1234 ;;
             5) typewrite "${G}The Exit room [ North ] is unlocked." ; enemybeaten=5 ; validdir=14 ;;
             6) typewrite "${YB}The Exit doors have been unlocked. So far, traveller, you may rest now. Go north, and you have escaped." ; enemybeaten=6 ; validdir=14 ;;
+            7) typewrite "${YB} You see a bed. Time to rest for now and more rooms will be unlocked for another time. Goodbye.." "0.07" ; enemybeaten=7 ; validdir=0 ; echo ; exit 0 ;;
         esac
         enemyfight=0
         typewrite "${YB}Press [Enter] to continue.${RE}" "0.001"
@@ -530,8 +564,9 @@ updateenemy() {
         4) enemyATK=8 ; enemytHP=20 ; enemytype="Knight";;
         5) enemyATK=9 ; enemytHP=25 ; enemytype="Ghoul" ;;
         6) enemyATK=10 ; enemytHP=40 ; enemytype="Dungeon Boss";;
+        7) enemyATK=9 ; enemytHP=30 ; enemytype="Warden" ;; 
     esac
-    if [[ $enemy -eq 1 ]]; then
+    if [[ $enemy -eq 1 || $enemy -eq 7 ]]; then
         enemyHP=$enemytHP
     fi
 }
@@ -615,8 +650,23 @@ manageroom() {
                 else
                     typewrite "${B}You have reached the Exit room. Go north, and you have escaped."
                     validdir=14
-                fi
-
+                fi ;;
+            7)
+                if [[ $enemybeaten -eq 6 ]]; then
+                    typewrite "${Y} The large doors open to... more rooms?!? You cannot rest, traveller, for you must finish the journey you have set out for."
+                    sleep 0.5
+                    typewrite "${B} You find some stairs, with which you go down deeper into the dungeons... ${R}The map has stopped here, and you find darkness ahead.${B} It opens to a Brewery. In which you find a ${RB} Warden [30 HP]"
+                    if [[ $ragelooked -ne 1 ]]; then
+                        typewrite "${GL}You found a ${RB}RAGE Potion!${G} Type 'use rage potion' to use it."
+                        inv["rage"]=1
+                        ragelooked=1
+                    fi
+                    validdir=0
+                    enemy=7 
+                else
+                    typewrite "${B}You have reached the Brewery. To the North is ${R}Unknown...${B} and to the South are the large gates which appears to be closed."
+                    validdir=0
+                fi ;; 
         esac
         if [[ $1 -eq 1 ]]; then
             enemydown=1
@@ -649,11 +699,11 @@ renderHUD() {
     printf '\033[H'
     echo "${C}<___________________________________________________________________________>"
     echo "|                                                                           |"
-    echo "|${G}~~HP: $bar${C}| [$HP/$tHP]"
+    echo "|${G}[HP]: ${green}$bar${RE}$barextra${C}| [$HP/$tHP]"
     if [[ enemyfight -eq 1 ]]; then
         echo "|___________________________________________________________________________|"
         echo "|                                                                           |"
-        echo "|${RB}~~Enemy HP: $enemybar${C}| [$enemyHP]"
+        echo "|${RB}[Enemy HP]: ${red}$enemybar${RE}$enemyextra${C}| [$enemyHP]"
         echo "|___________________________________________________________________________| "
         echo "|                                                                           | ${RB}[ATK = $ATK]${C}"
         echo "   ${RB}Primary: $weapon   |   ${RB}Armour: $armourequip   |   ${YB}Coins: $coin ${C}"
@@ -671,15 +721,15 @@ renderbar() {
     bar=""
     barpercent=$((HP*68/tHP))
     for (( i=0; i<$barpercent; i++)); do
-        bar="$bar#"
+        bar="$bar "
     done
-    bar+=$(printf '_%.0s' $(seq 1 $((69 - ${#bar}))))
+    barextra=$(printf ' %.0s' $(seq 1 $((69 - ${#bar}))))
     enemybar=""
     enemypercent=$((enemyHP*62/enemytHP))
     for (( j=0; j<$enemypercent; j++)); do
-        enemybar="$enemybar#"
+        enemybar="$enemybar "
     done
-    enemybar+=$(printf '_%.0s' $(seq 1 $((63 - ${#enemybar})))-1)
+    enemyextra=$(printf ' %.0s' $(seq 1 $((63 - ${#enemybar}))))
 } 
 
 while true ; do
@@ -709,13 +759,18 @@ while true ; do
 
     updateenemy
     renderHUD
-    typewrite "${B}Welcome to Dungeons of Bash."
-    typewrite "type ${G}'help'${B} for Available commands${RE}"
+    if [[ $1 == "ch2" ]]; then
+        enemybeaten=6
+        evaluate "skip123"
+    else
+        typewrite "${B}Welcome to Dungeons of Bash."
+        typewrite "type ${G}'help'${B} for Available commands${RE}"
 
-    read -n 1 -p "${B}Enter? (y/n): " enter
-    echo
-    if [[ "$enter" == "n" ]]; then 
-        echo "${R}Well you dont have an option...${RE}"
+        read -n 1 -p "${B}Enter? (y/n): " enter
+        echo
+        if [[ "$enter" == "n" ]]; then 
+            echo "${R}Well you dont have an option...${RE}"
+        fi
     fi
     manageroom
     renderHUD
