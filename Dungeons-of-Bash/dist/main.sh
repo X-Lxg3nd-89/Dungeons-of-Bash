@@ -12,6 +12,7 @@ C=$'\033[1;36m'
 RE=$'\033[0m'  
 red=$'\033[0;41m'
 green=$'\033[0;42m'
+W=$'\033[1;37m' 
 
 declare -A inv
 
@@ -106,6 +107,7 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                 sleep 0.5
             else
                 case $room in
+                    1) room=$room ;;
                     2) room=1;;
                     3) room=1;;
                     4) room=$lastroom;;
@@ -115,6 +117,7 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                         if [[ $enemybeaten -eq 6 ]]; then
                             typewrite "${R}Bro whyd you come back" 
                         fi ;;
+                    *) room=$((room-1)) ;;
                 esac
                 enemyfight=0; dia=0; manageroom 1
             fi ;;
@@ -168,6 +171,10 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                         typewrite "${GL}Drank a health potion.${G} Health has been restored!"
                         HP=$tHP
                         unset inv["pot3"]
+                    elif [[ inv["pot4"] -eq 1 ]]; then
+                        typewrite "${GL}Drank a health potion.${G} Health has been restored!"
+                        HP=$tHP
+                        unset inv["pot4"]
                     else
                         typewrite "${R}You don't have a potion stored."
                     fi ;;
@@ -187,11 +194,17 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                 rngATK=$((RANDOM%ATK + 1 + nextatk))
                 enemyHP=$((enemyHP-rngATK))
                 nextatk=0
-                if [[ $room -eq 2 ]]; then
-                    goblinHP=$enemyHP
-                elif [[ $room -eq 3 ]]; then
-                    skeletonHP=$enemyHP
-                fi
+                case $room in 
+                    2) goblinHP=$enemyHP ;;
+                    3) skeletonHP=$enemyHP ;;
+                    4) knightHP=$enemyHP ;;
+                    5) ghoulHP=$enemyHP ;;
+                    6) bossHP=$enemyHP ;;
+                    7) wardenHP=$enemyHP ;;
+                    8) mercenaryHP=$enemyHP ;;
+                    9) wraithHP=$enemyHP ;;
+                    10) batHP=$enemyHP ;;
+                esac
                 if [[ $rngATK == $ATK ]]; then
                     typewrite "${RB}Critical Hit!${G} You dealt $rngATK damage.${RE}" 
                     crit=$((crit+1))
@@ -215,6 +228,7 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                         5) coin=$((coin+RANDOM%25+1));;
                         6) coin=$((coin+RANDOM%50+1));;
                         7) coin=$((coin+RANDOM%30+1));;
+                        *) coin=$((coin+RANDOM%20+1));;
                     esac
                     earnedcoin=$((coin-coinprev))
                     if [[ $earnedcoin -eq 1 ]]; then
@@ -364,6 +378,7 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                                 manageroom ;;
                             7) room=8 ;;
                             8) room=9 ;;
+                            9) room=10 ;;
                         esac
                         dia=0
                         manageroom
@@ -406,13 +421,13 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                             room=1
                         elif [[ $room -eq 4 ]]; then
                             room=$lastroom
-                        elif [[ $room -eq 5 ]]; then
-                            room=4
                         elif [[ $room -eq 6 ]]; then
                             if $enemybeaten -eq 6 ; then
                                 typewrite "${R}Bro whyd you come back"
                             fi
                             room=5
+                        else
+                            room=$((room-1))
                         fi
                         enemyfight=0; dia=0; manageroom 1
                     else
@@ -554,7 +569,9 @@ roomdialogue() {
             5) typewrite "${G}The Exit room [ North ] is unlocked." ; enemybeaten=5 ; validdir=14 ;;
             6) typewrite "${YB}The Exit doors have been unlocked. So far, traveller, you may rest now. Go north, and you have escaped." ; enemybeaten=6 ; validdir=14 ;;
             7) typewrite "${G}The Laboratory [ North ] is unlocked." ; enemybeaten=7 ; validdir=1 ;;
-            8) typewrite "${YB}You see a bed. Time to rest for now and more rooms will be unlocked for another time. Goodbye.." "0.07" ; enemybeaten=8 ; validdir=0 ; echo ; exit 0 ;;
+            8) typewrite "${G}The Cellar [ North ] is unlocked." ; enemybeaten=8 ; validdir=14 ;;
+            9) typewrite "${G}The Crypt [ North ] is unlocked." ; enemybeaten=9 ; validdir=14 ;;
+            10) typewrite "${YB}You see a bed. Time to rest for now and more rooms will be unlocked for another time. Goodbye.." "0.07" ; enemybeaten=8 ; validdir=0 ; echo ; exit 0 ;;
         esac
         enemyfight=0
         typewrite "${YB}Press [Enter] to continue.${RE}" "0.001"
@@ -572,6 +589,9 @@ updateenemy() {
         6) enemyATK=10 ; enemytHP=40 ; enemytype="Dungeon Boss";;
         7) enemyATK=6 ; enemytHP=25 ; enemytype="Warden" ;; 
         8) enemyATK=5 ; enemytHP=20 ; enemytype="Mercenary" ;; 
+        9) enemyATK=7 ; enemytHP=25 ; enemytype="Wraith" ;;
+        10) enemyATK=8 ; enemytHP=10 ; enemytype="Bat" ;;
+        11) enemyATK=15 ; enemytHP=50 ; enemytype="The Gatekeeper." ;;
     esac
     if [[ $enemy -eq 1 || $enemy -eq 7 ]]; then
         enemyHP=$enemytHP
@@ -668,6 +688,7 @@ manageroom() {
                         inv["rage"]=1
                         ragelooked=1
                     fi
+                    enemyHP=$wardenHP
                     validdir=0
                     enemy=7 
                 else
@@ -676,17 +697,37 @@ manageroom() {
                 fi ;; 
             8)
                 if [[ $enemybeaten -eq 7 ]]; then
-                    typewrite "${B}You have reached the Laboratory. To the North is the room34. In front of you stands a ${RB}Mercenary [20 HP]"
+                    typewrite "${B}You have reached the Laboratory. To the North is the Cellar. In front of you stands a ${RB}Mercenary [20 HP]"
                     if [[ $potlooked2 -eq 0 ]]; then
                         typewrite "${G}You found a Health Potion! It has been added to your inventory. To use it, type 'use health potion'. ${RE}"
                         inv["pot4"]=1
                         potlooked2=1
                     fi
-                    enemytHP=$mercenaryHP
+                    enemyHP=$mercenaryHP
                     validdir=4
                     enemy=8
                 else
-                    typewrite "${B}You have reached the Laboratory. To the North is the room34 and South is the Brewery."
+                    typewrite "${B}You have reached the Laboratory. To the North is the Cellar and South is the Brewery."
+                    validdir=14
+                fi ;; 
+            9)
+                if [[ $enemybeaten -eq 8 ]]; then
+                    typewrite "${B}You have reached the Cellar. To the North is the Crypt. In front of you stands a ${RB}Wraith [25 HP]"
+                    enemyHP=$wraithHP
+                    validdir=4
+                    enemy=9
+                else
+                    typewrite "${B}You have reached the Cellar. To the North is the Crypt and South is the Laboratory."
+                    validdir=14
+                fi ;; 
+            10)
+                if [[ $enemybeaten -eq 9 ]]; then
+                    typewrite "${B}You have reached the Crypt. To the North is the Guardroom. The final door between you and freedom. In front of you stands a ${RB}Bat [10 HP]"
+                    enemyHP=$batHP
+                    validdir=4
+                    enemy=10
+                else
+                    typewrite "${B}You have reached the Crypt. To the North is ${R}Unknown...${B} and South is the Cellar."
                     validdir=14
                 fi ;; 
         esac
@@ -719,17 +760,17 @@ renderHUD() {
     renderbar
     tput cup 0 0
     printf '\033[H'
-    echo "${C}╔═══════════════════════════════════════════════════════════════════════════╗"
-    echo "|${G}[HP]: ${green}$bar${RE}$barextra${C}| [$HP/$tHP]"
+    echo "${W}╔═══════════════════════════════════════════════════════════════════════════╗"
+    echo "|${G}[HP]: ${green}$bar${RE}$barextra${W}| [$HP/$tHP]"
     if [[ enemyfight -eq 1 ]]; then
         echo "╠═══════════════════════════════════════════════════════════════════════════╣"
-        echo "|${RB}[Enemy HP]: ${red}$enemybar${RE}$enemyextra${C}| [$enemyHP]"
-        echo "╠═══════════════════════════════════════════════════════════════════════════╣ ${RB}[ATK = $ATK]${C}"
-        echo "   ${RB}Primary: $weapon   |   ${RB}Armour: $armourequip   |   ${YB}Coins: $coin ${C}"
+        echo "|${RB}[Enemy HP]: ${red}$enemybar${RE}$enemyextra${W}| [$enemyHP]"
+        echo "╠═══════════════════════════════════════════════════════════════════════════╣ ${RB}[ATK = $ATK]${W}"
+        echo "   ${RB}Primary: $weapon ${W}  |   ${RB}Armour: $armourequip ${W}  |   ${YB}Coins: $coin ${W}"
         echo " \_=═════════════════════════════════════════════════════════════════════=_/${RE}"
     else
-        echo "╠═══════════════════════════════════════════════════════════════════════════╣ ${RB}[ATK = $ATK]${C}"
-        echo "   ${RB}Primary: $weapon ${C}  |   ${RB}Armour: $armourequip ${C}  |   ${YB}Coins: $coin ${C}"
+        echo "╠═══════════════════════════════════════════════════════════════════════════╣ ${RB}[ATK = $ATK]${W}"
+        echo "   ${RB}Primary: $weapon ${W}  |   ${RB}Armour: $armourequip ${W}  |   ${YB}Coins: $coin ${W}"
         echo " \_=═════════════════════════════════════════════════════════════════════=_/${RE}"
     fi
     echo
@@ -765,7 +806,10 @@ while true ; do
     potlooked=0
     goblinHP=10
     skeletonHP=15
-    mercenaryHP=25
+    wardenHP=25
+    mercenaryHP=20
+    wraithHP=25
+    batHP=10
     knightHP=20
     ghoulHP=25
     wentarm=0

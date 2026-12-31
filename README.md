@@ -6,10 +6,10 @@ A Classic Dungeon crawler game with rooms and enemies to fight with commands!
 
 # Features
 
-- Currently there are 8 rooms and enemies
+- Currently there are 10 rooms and enemies
 - A Custom HUD for player and enemy health!
-- Eight rooms- Entrance, Armoury Treasury, Main hallway, and The Exit Room
-- Eight enemies - CHAPTER 1: Rat [5 HP], Goblin [10 HP], Skeleton [15 HP], Knight [20 HP], Ghoul [25 HP] and Dungeon Boss [40 HP] , CHAPTER 2: Warden [25 HP] and Mercenary [20 HP].
+- Ten rooms- Entrance, Armoury Treasury, Main hallway, and The Exit Room
+- Ten enemies - CHAPTER 1: Rat [5 HP], Goblin [10 HP], Skeleton [15 HP], Knight [20 HP], Ghoul [25 HP] and Dungeon Boss [40 HP] , CHAPTER 2: Warden [25 HP] and Mercenary [20 HP], Wraith [25 HP], and Bat [10 HP].
 - The player can send commands to progress the game.
     - `attack` : Fight the enemy. Both the enemy and the player will take damage.
     - `flee` : Go back to the previous room even in between a fight. The enemy`s health will be saved.
