@@ -130,6 +130,9 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
             if [[ inv["pot3"] -eq 1 ]]; then
                 pot=$((pot+1))
             fi
+            if [[ inv["pot4"] -eq 1 ]]; then
+                pot=$((pot+1))
+            fi
             if [[ inv["rage"] -eq 1 ]]; then
                 ragepot=$((ragepot+1))
             fi
@@ -359,6 +362,8 @@ ${R}|      ${RB}???${R}     |${C}____|   ${B}[ Main hallway ]${C}   |___________
                                 typewrite "Or did you?" "0.1"
                                 room=7
                                 manageroom ;;
+                            7) room=8 ;;
+                            8) room=9 ;;
                         esac
                         dia=0
                         manageroom
@@ -548,7 +553,8 @@ roomdialogue() {
             4) typewrite "${G}The Infirmary [ North ] is unlocked." ; enemybeaten=4 ; validdir=1234 ;;
             5) typewrite "${G}The Exit room [ North ] is unlocked." ; enemybeaten=5 ; validdir=14 ;;
             6) typewrite "${YB}The Exit doors have been unlocked. So far, traveller, you may rest now. Go north, and you have escaped." ; enemybeaten=6 ; validdir=14 ;;
-            7) typewrite "${YB} You see a bed. Time to rest for now and more rooms will be unlocked for another time. Goodbye.." "0.07" ; enemybeaten=7 ; validdir=0 ; echo ; exit 0 ;;
+            7) typewrite "${G}The Laboratory [ North ] is unlocked." ; enemybeaten=7 ; validdir=1 ;;
+            8) typewrite "${YB}You see a bed. Time to rest for now and more rooms will be unlocked for another time. Goodbye.." "0.07" ; enemybeaten=8 ; validdir=0 ; echo ; exit 0 ;;
         esac
         enemyfight=0
         typewrite "${YB}Press [Enter] to continue.${RE}" "0.001"
@@ -564,7 +570,8 @@ updateenemy() {
         4) enemyATK=8 ; enemytHP=20 ; enemytype="Knight";;
         5) enemyATK=9 ; enemytHP=25 ; enemytype="Ghoul" ;;
         6) enemyATK=10 ; enemytHP=40 ; enemytype="Dungeon Boss";;
-        7) enemyATK=9 ; enemytHP=30 ; enemytype="Warden" ;; 
+        7) enemyATK=6 ; enemytHP=25 ; enemytype="Warden" ;; 
+        8) enemyATK=5 ; enemytHP=20 ; enemytype="Mercenary" ;; 
     esac
     if [[ $enemy -eq 1 || $enemy -eq 7 ]]; then
         enemyHP=$enemytHP
@@ -588,7 +595,7 @@ manageroom() {
                 if [[ $enemybeaten -eq 1 ]]; then
                     typewrite "${B}You have reached the Armoury. To the ${C}North${B} there is a main hallway.  To the ${C}South${B} there is the entrance room.  In front of you stands a ${RB}Goblin [10 HP]${RE}"
                     if [[ $potlooked -eq 0 ]]; then
-                        typewrite "${G}You found a Health Potion! It has been added to your inventory. To use it, type 'use potion'. ${RE}"
+                        typewrite "${G}You found a Health Potion! It has been added to your inventory. To use it, type 'use health potion'. ${RE}"
                         inv["pot"]=1
                         potlooked=1
                     fi
@@ -664,8 +671,23 @@ manageroom() {
                     validdir=0
                     enemy=7 
                 else
-                    typewrite "${B}You have reached the Brewery. To the North is ${R}Unknown...${B} and to the South are the large gates which appears to be closed."
-                    validdir=0
+                    typewrite "${B}You have reached the Brewery. To the North is the Laboratory and to the South are the large gates which appears to be closed."
+                    validdir=1
+                fi ;; 
+            8)
+                if [[ $enemybeaten -eq 7 ]]; then
+                    typewrite "${B}You have reached the Laboratory. To the North is the room34. In front of you stands a ${RB}Mercenary [20 HP]"
+                    if [[ $potlooked2 -eq 0 ]]; then
+                        typewrite "${G}You found a Health Potion! It has been added to your inventory. To use it, type 'use health potion'. ${RE}"
+                        inv["pot4"]=1
+                        potlooked2=1
+                    fi
+                    enemytHP=$mercenaryHP
+                    validdir=4
+                    enemy=8
+                else
+                    typewrite "${B}You have reached the Laboratory. To the North is the room34 and South is the Brewery."
+                    validdir=14
                 fi ;; 
         esac
         if [[ $1 -eq 1 ]]; then
@@ -697,22 +719,18 @@ renderHUD() {
     renderbar
     tput cup 0 0
     printf '\033[H'
-    echo "${C}<___________________________________________________________________________>"
-    echo "|                                                                           |"
+    echo "${C}╔═══════════════════════════════════════════════════════════════════════════╗"
     echo "|${G}[HP]: ${green}$bar${RE}$barextra${C}| [$HP/$tHP]"
     if [[ enemyfight -eq 1 ]]; then
-        echo "|___________________________________________________________________________|"
-        echo "|                                                                           |"
+        echo "╠═══════════════════════════════════════════════════════════════════════════╣"
         echo "|${RB}[Enemy HP]: ${red}$enemybar${RE}$enemyextra${C}| [$enemyHP]"
-        echo "|___________________________________________________________________________| "
-        echo "|                                                                           | ${RB}[ATK = $ATK]${C}"
+        echo "╠═══════════════════════════════════════════════════════════════════════════╣ ${RB}[ATK = $ATK]${C}"
         echo "   ${RB}Primary: $weapon   |   ${RB}Armour: $armourequip   |   ${YB}Coins: $coin ${C}"
-        echo " \_________________________________________________________________________/${RE}"
+        echo " \_=═════════════════════════════════════════════════════════════════════=_/${RE}"
     else
-        echo "|___________________________________________________________________________| "
-        echo "|                                                                           | ${RB}[ATK = $ATK]${C}"
+        echo "╠═══════════════════════════════════════════════════════════════════════════╣ ${RB}[ATK = $ATK]${C}"
         echo "   ${RB}Primary: $weapon ${C}  |   ${RB}Armour: $armourequip ${C}  |   ${YB}Coins: $coin ${C}"
-        echo " \_________________________________________________________________________/${RE}"
+        echo " \_=═════════════════════════════════════════════════════════════════════=_/${RE}"
     fi
     echo
 }
@@ -747,6 +765,7 @@ while true ; do
     potlooked=0
     goblinHP=10
     skeletonHP=15
+    mercenaryHP=25
     knightHP=20
     ghoulHP=25
     wentarm=0
